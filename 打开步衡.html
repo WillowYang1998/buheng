@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打开步衡</title>
+<link rel="stylesheet" href="web/theme.css">
+<script src="web/theme.js"></script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .card {
+    width: min(520px, calc(100vw - 32px)); background: var(--card); border-radius: 16px;
+    box-shadow: 0 10px 30px var(--shadow); padding: 28px 28px 22px;
+  }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  p { margin: 8px 0; color: var(--sub); }
+  .step { display: flex; gap: 10px; margin: 10px 0; }
+  .num {
+    flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-tint);
+    color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center;
+  }
+  code { background: var(--tint-neutral-mid); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  button, a.btn {
+    appearance: none; border: 0; border-radius: 10px; padding: 9px 16px; font-size: 14px;
+    cursor: pointer; text-decoration: none; font-family: inherit;
+  }
+  button { background: var(--brand); color: var(--card); }
+  button:hover { background: var(--brand-dark); }
+  a.btn { background: var(--tint-neutral-mid); color: var(--ink); }
+  .state { margin-top: 14px; font-size: 13px; color: var(--sub); }
+  .ok { color: var(--success); }
+  .bad { color: var(--danger); }
+  .theme-picker{position:fixed;top:14px;right:18px;z-index:20;display:flex;gap:6px;align-items:center}
+  .tp-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:12px;font-weight:600;box-shadow:0 1px 3px var(--black-a04)}
+  .tp-btn.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-soft)}
+  .tp-dots{display:inline-flex;gap:2px}
+  .tp-dots i{width:9px;height:9px;border-radius:50%;display:block}
+</style>
+</head>
+<body>
+  <div id="themePicker" class="theme-picker" aria-label="更换主题"></div>
+  <div class="card">
+    <h1>步衡 · 本地教练工作台</h1>
+    <p>正在检测本地服务（<code>127.0.0.1:8766</code>）…</p>
+    <div id="guide" hidden>
+      <p class="bad" style="margin-bottom:12px">没有检测到本地服务，页面还没法打开。</p>
+      <div class="step"><span class="num">1</span><span>打开本文件所在的文件夹（步衡工作台目录）</span></div>
+      <div class="step"><span class="num">2</span><span>双击 <b>启动步衡.bat</b>（会弹出浏览器；服务在后台运行，不占窗口）</span></div>
+      <div class="step"><span class="num">3</span><span>之后直接双击本文件 <b>打开步衡.html</b> 即可；服务已启动时它会自动跳转到工作台</span></div>
+      <p style="margin-top:12px">想关掉后台服务时，双击 <b>停止步衡.bat</b>。</p>
+    </div>
+    <div class="row">
+      <button id="retry" type="button">重试检测</button>
+      <a class="btn" href="http://127.0.0.1:8766/" target="_blank" rel="noopener">直接打开工作台</a>
+    </div>
+    <div id="state" class="state">检测中…</div>
+  </div>
+<script>
+  var URL_APP = "http://127.0.0.1:8766/";
+  var stateEl = document.getElementById("state");
+  var guideEl = document.getElementById("guide");
+
+  function probe() {
+    stateEl.textContent = "检测中…";
+    stateEl.className = "state";
+    guideEl.hidden = true;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 1800);
+    fetch("http://127.0.0.1:8766/api/status?t=" + Date.now(), {
+      mode: "no-cors", cache: "no-store", signal: ctrl.signal
+    }).then(function () {
+      clearTimeout(timer);
+      stateEl.textContent = "服务已启动，正在进入工作台…";
+      stateEl.className = "state ok";
+      window.location.replace(URL_APP);
+    }).catch(function () {
+      clearTimeout(timer);
+      stateEl.textContent = "未检测到服务：先双击「启动步衡.bat」，再点「重试检测」。";
+      stateEl.className = "state bad";
+      guideEl.hidden = false;
+    });
+  }
+
+  document.getElementById("retry").addEventListener("click", probe);
+  probe();
+</script>
+</body>
+</html>

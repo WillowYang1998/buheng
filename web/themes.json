@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "default": "jade-olive",
+  "note": "全站唯一配色数据源。基础 14 色取自「人民币配色数据.json」6 套 7 色表，每组由 2 套整合；另为每组从同一数据文件补充 2 个协调色（见各主题 added），用于计划页区分不同训练项目。卡片层次由透明度派生。dots 为右上角主题按钮展示的 3 个主色（主色/强调/点缀），不影响全站配色。修改本文件后运行 scripts/theme_build.py 重建 theme.css / theme.js。",
+  "themes": [
+    {
+      "id": "jade-olive",
+      "name": "翠橄榄",
+      "pair": "50 翡翠绿 × 1 橄榄绿",
+      "swatches": [
+        "#0F7462",
+        "#8E4A7C",
+        "#DFF3EC",
+        "#C0923F",
+        "#2A6FA3",
+        "#B85C2E"
+      ],
+      "base": {
+        "ink": "#0B443C",
+        "sub": "#5E6E68",
+        "brand": "#0F7462",
+        "brandDark": "#0B443C",
+        "accent": "#CC6A95",
+        "warn": "#B08A45",
+        "danger": "#8E4A7C",
+        "success": "#0F7462",
+        "info": "#6FC2C4",
+        "road": "#6FC2C4",
+        "trail": "#6E7A36",
+        "highlight": "#C0923F",
+        "neutral": "#5E6E68",
+        "pale": "#DFF3EC",
+        "pale2": "#F1F0DF",
+        "deep": "#35401F"
+      },
+      "series": {
+        "elev": [
+          "#0B443C",
+          "#6E7A36",
+          "#C0923F",
+          "#CC6A95",
+          "#8E4A7C"
+        ],
+        "zone": [
+          "#5E6E68",
+          "#6E7A36",
+          "#C0923F",
+          "#CC6A95",
+          "#8E4A7C"
+        ],
+        "sleep": {
+          "deep": "#0B443C",
+          "light": "#6FC2C4",
+          "rem": "#8E4A7C",
+          "awake": "#B08A45"
+        },
+        "cycle": {
+          "menstrual": "#CC6A95",
+          "follicular": "#6FC2C4",
+          "ovulation": "#6E7A36",
+          "luteal": "#C0923F"
+        },
+        "pace": {
+          "e": "#0F7462",
+          "t": "#C0923F",
+          "v": "#CC6A95",
+          "r": "#8E4A7C",
+          "s": "#35401F"
+        },
+        "rhr": "#0F7462",
+        "battery": "#B08A45",
+        "svgStart": "#6FC2C4",
+        "svgEnd": "#8E4A7C",
+        "svgBg": "#FFFFFF",
+        "svgText": "#0B443C",
+        "plan": {
+          "recovery": "#6FC2C4",
+          "aerobic": "#0F7462",
+          "quality": "#CC6A95",
+          "climb": "#B85C2E",
+          "endurance": "#6E7A36",
+          "strength": "#2A6FA3",
+          "rest": "#5E6E68",
+          "race": "#8E4A7C",
+          "team": "#0B443C"
+        }
+      },
+      "added": [
+        {
+          "hex": "#2A6FA3",
+          "name": "牛仔蓝",
+          "source": "20 赭棕 · accent"
+        },
+        {
+          "hex": "#B85C2E",
+          "name": "陶土橙",
+          "source": "10 钢蓝 · accent"
+        }
+      ],
+      "dots": [
+        "#0F7462",
+        "#CC6A95",
+        "#C0923F"
+      ]
+    },
+    {
+      "id": "steel-ochre",
+      "name": "钢赭",
+      "pair": "10 钢蓝 × 20 赭棕",
+      "swatches": [
+        "#376375",
+        "#B85C2E",
+        "#E4F0F6",
+        "#C0923F",
+        "#8E4A7C",
+        "#6E7A36"
+      ],
+      "base": {
+        "ink": "#21435C",
+        "sub": "#606B70",
+        "brand": "#376375",
+        "brandDark": "#21435C",
+        "accent": "#B85C2E",
+        "warn": "#C0923F",
+        "danger": "#AE6649",
+        "success": "#2F8B8C",
+        "info": "#2A6FA3",
+        "road": "#2A6FA3",
+        "trail": "#2F8B8C",
+        "highlight": "#E3C177",
+        "neutral": "#606B70",
+        "pale": "#E4F0F6",
+        "pale2": "#FAEDE0",
+        "deep": "#584034"
+      },
+      "series": {
+        "elev": [
+          "#21435C",
+          "#2F8B8C",
+          "#C9A45C",
+          "#AE6649",
+          "#B85C2E"
+        ],
+        "zone": [
+          "#606B70",
+          "#2F8B8C",
+          "#C9A45C",
+          "#AE6649",
+          "#B85C2E"
+        ],
+        "sleep": {
+          "deep": "#21435C",
+          "light": "#2F8B8C",
+          "rem": "#B85C2E",
+          "awake": "#C9A45C"
+        },
+        "cycle": {
+          "menstrual": "#AE6649",
+          "follicular": "#2A6FA3",
+          "ovulation": "#2F8B8C",
+          "luteal": "#C0923F"
+        },
+        "pace": {
+          "e": "#2F8B8C",
+          "t": "#C0923F",
+          "v": "#B85C2E",
+          "r": "#584034",
+          "s": "#21435C"
+        },
+        "rhr": "#376375",
+        "battery": "#B85C2E",
+        "svgStart": "#2A6FA3",
+        "svgEnd": "#B85C2E",
+        "svgBg": "#FFFFFF",
+        "svgText": "#21435C",
+        "plan": {
+          "recovery": "#2F8B8C",
+          "aerobic": "#376375",
+          "quality": "#B85C2E",
+          "climb": "#C0923F",
+          "endurance": "#6E7A36",
+          "strength": "#8E4A7C",
+          "rest": "#606B70",
+          "race": "#584034",
+          "team": "#21435C"
+        }
+      },
+      "added": [
+        {
+          "hex": "#8E4A7C",
+          "name": "梅子紫",
+          "source": "1 橄榄绿 · accent"
+        },
+        {
+          "hex": "#6E7A36",
+          "name": "橄榄绿",
+          "source": "1 橄榄绿 · main"
+        }
+      ],
+      "dots": [
+        "#376375",
+        "#B85C2E",
+        "#8E4A7C"
+      ]
+    },
+    {
+      "id": "ruby-iris",
+      "name": "榴鸢",
+      "pair": "100 石榴红 × 5 鸢尾紫",
+      "swatches": [
+        "#78548D",
+        "#D94C5C",
+        "#EEE6F4",
+        "#C9A24B",
+        "#A04300",
+        "#2A6FA3"
+      ],
+      "base": {
+        "ink": "#493C56",
+        "sub": "#6C676F",
+        "brand": "#78548D",
+        "brandDark": "#493C56",
+        "accent": "#D94C5C",
+        "warn": "#C89A5C",
+        "danger": "#651B2A",
+        "success": "#2F9184",
+        "info": "#0E8A9A",
+        "road": "#0E8A9A",
+        "trail": "#7A8A3A",
+        "highlight": "#C9A24B",
+        "neutral": "#6C676F",
+        "pale": "#EEE6F4",
+        "pale2": "#F9E2E0",
+        "deep": "#651B2A"
+      },
+      "series": {
+        "elev": [
+          "#493C56",
+          "#2F9184",
+          "#C9A24B",
+          "#D94C5C",
+          "#651B2A"
+        ],
+        "zone": [
+          "#6C676F",
+          "#2F9184",
+          "#C9A24B",
+          "#D94C5C",
+          "#651B2A"
+        ],
+        "sleep": {
+          "deep": "#493C56",
+          "light": "#0E8A9A",
+          "rem": "#D94C5C",
+          "awake": "#C89A5C"
+        },
+        "cycle": {
+          "menstrual": "#D94C5C",
+          "follicular": "#0E8A9A",
+          "ovulation": "#7A8A3A",
+          "luteal": "#C9A24B"
+        },
+        "pace": {
+          "e": "#2F9184",
+          "t": "#C9A24B",
+          "v": "#D94C5C",
+          "r": "#78548D",
+          "s": "#493C56"
+        },
+        "rhr": "#78548D",
+        "battery": "#C89A5C",
+        "svgStart": "#0E8A9A",
+        "svgEnd": "#D94C5C",
+        "svgBg": "#FFFFFF",
+        "svgText": "#493C56",
+        "plan": {
+          "recovery": "#0E8A9A",
+          "aerobic": "#78548D",
+          "quality": "#D94C5C",
+          "climb": "#A04300",
+          "endurance": "#7A8A3A",
+          "strength": "#2A6FA3",
+          "rest": "#6C676F",
+          "race": "#651B2A",
+          "team": "#493C56"
+        }
+      },
+      "added": [
+        {
+          "hex": "#A04300",
+          "name": "砖橙",
+          "source": "100 石榴红 · secondary"
+        },
+        {
+          "hex": "#2A6FA3",
+          "name": "牛仔蓝",
+          "source": "20 赭棕 · accent"
+        }
+      ],
+      "dots": [
+        "#78548D",
+        "#D94C5C",
+        "#C9A24B"
+      ]
+    }
+  ]
+}

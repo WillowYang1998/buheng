@@ -1,0 +1,5 @@
+# 可选依赖：仅在需要把 FIT 活动导出 / 同步为 GPX、SVG 轨迹图时安装
+#   pip install -r requirements-optional.txt
+# 不安装不影响计划生成、手表同步、地图、导出 .fit 课程等其余功能
+fitparse>=1.2.0
+gpxpy>=1.6.0

@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>步衡 · Buheng-StrideBalance</title>
+<link rel="stylesheet" href="/static/theme.css?v=20261226e">
+<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+<script src="/static/theme.js?v=20261226e"></script>
+<script src="/static/md.js?v=20261226e"></script>
+<script>try{var k=localStorage.getItem('buheng_theme');if(k&&window.BUHENG_THEMES.byId[k])document.documentElement.setAttribute('data-theme',k);}catch(e){}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.55}
+header{background:linear-gradient(120deg,var(--brand),var(--brand-dark));color:var(--card);padding:18px 28px}
+header h1{margin:0;font-size:22px;letter-spacing:2px}header p{margin:4px 0 0;opacity:.85;font-size:12px}
+.tabs{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:0 20px;position:sticky;top:0;z-index:5;overflow-x:auto}
+.tab{padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;color:var(--sub);font-weight:600;white-space:nowrap}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tabs-sync{margin-left:auto;display:flex;align-items:center;gap:8px;padding-left:16px;flex:none}
+.tabs-sync button{padding:5px 12px;font-size:12px;white-space:nowrap}
+.sync-state{font-size:11.5px;color:var(--sub);white-space:nowrap}
+.sync-state.err{color:var(--warn)}
+.rhr-head,.stat-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.stat-mod{border:1px solid var(--line);border-radius:10px;padding:12px 12px 8px;background:var(--surface);min-width:0;display:flex;flex-direction:column}
+.stat-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stat-title{min-width:0}
+.stat-title b{font-size:13.5px;white-space:nowrap}
+.stat-period{font-weight:600;color:var(--ink)}
+.stat-nav{margin-left:auto;display:flex;gap:4px;flex:0 0 auto}
+.stat-nav button{padding:1px 6px;font-size:10.5px;line-height:1.6;border-radius:4px;background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.stat-nav button:hover{background:var(--tint-brand)}
+.stat-sub{margin:1px 0 2px;min-height:15px;font-size:11.5px}
+.stat-chart{position:relative;margin:2px 0;flex:1;min-width:0}
+@media(max-width:1040px){.stat-grid{grid-template-columns:1fr}}
+.stat-chart svg{display:block;width:100%;height:auto}
+.viz-tip{position:absolute;display:none;pointer-events:none;background:var(--tip-bg);color:var(--card);font-size:11.5px;line-height:1.55;padding:6px 9px;border-radius:7px;white-space:nowrap;z-index:6;box-shadow:0 5px 14px var(--black-a20)}
+.viz-tip b{color:var(--card)}
+.sleep-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--sub);margin:2px 0 2px}
+.sleep-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.rhr-empty{color:var(--sub);font-size:12px;padding:14px 0;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.wrap{max-width:none;width:100%;margin:0;padding:22px 28px}
+.panel{display:none}.panel.active{display:block}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.plan-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:14px}
+.plan-left{min-width:0;display:flex}
+.plan-left .adjust-form{margin-bottom:0;flex:1;padding:14px 16px;display:flex;flex-direction:column}
+.adjust-form .bar{margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.plan-actions{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:stretch;min-width:0}
+.pa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pa-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.plan-actions button{width:100%}
+.plan-actions .hint,.plan-meta{font-size:11.5px;line-height:1.6}
+.plan-meta{margin-top:auto;padding-top:2px;color:var(--muted,var(--sub));white-space:normal}
+.plan-meta .pm-label{color:var(--ink,var(--tip-bg));font-weight:600}
+/* 回到计划弹窗 */
+.modal-mask{position:fixed;inset:0;background:var(--mask);display:none;align-items:center;justify-content:center;z-index:3000;padding:20px}
+.modal-mask.open{display:flex}
+.modal{background:var(--card);border-radius:12px;max-width:680px;width:100%;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 18px 50px var(--black-a25)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:16px}
+.modal-x{background:none;color:var(--sub);font-size:22px;padding:0 8px;line-height:1;font-weight:400}
+.modal-x:hover{background:var(--tint-neutral-mid);color:var(--ink)}
+.modal-body{padding:14px 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+/* 自定义轨迹弹窗 */
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.ct-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub)}
+.ct-grid input,.ct-grid select{padding:6px 8px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:13px;color:var(--ink);background:var(--card);width:100%;box-sizing:border-box}
+#trackMap.picking-point,#trackMap.picking-point .leaflet-pane,#trackMap.picking-point .leaflet-interactive{cursor:crosshair !important}
+.trk-custom-tag{display:inline-block;padding:1px 6px;border-radius:8px;background:var(--tint-warn);color:var(--warn);font-size:11px;font-weight:600;margin-left:4px;vertical-align:1px}
+.trk-links button.trk-del{color:var(--danger);text-decoration:underline}
+.plan-opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.plan-opt .po-main{min-width:0;flex:1}
+.plan-opt .po-title{font-weight:700;font-size:13.5px}
+.plan-opt .po-sub{font-size:12px;color:var(--sub);margin-top:2px}
+.plan-opt .po-days{font-size:12px;color:var(--ink);margin-top:4px;line-height:1.55}
+.plan-opt button{flex:none;white-space:nowrap}
+.plan-opt.default{border-color:var(--border-pale);background:var(--tint-brand)}
+@media(max-width:900px){.plan-top{grid-template-columns:1fr}}
+button{background:var(--brand);color:var(--card);border:0;border-radius:6px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:600}
+button:hover{background:var(--brand-dark)}button.ghost{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+button.warn{background:var(--card);color:var(--warn);border:1px solid var(--warn)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hint{color:var(--sub);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;color:var(--card)}
+.badge-set{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.badge.road{background:var(--road)}.badge.trail{background:var(--trail)}.badge.rest{background:var(--badge-rest)}
+.badge.focus{background:var(--accent)}
+/* 计划项目徽章：按项目类型取主题 --plan-* 色（前景色由构建脚本按对比度自动选白/墨） */
+.badge.proj{background:var(--accent);color:var(--card)}
+.badge.proj.fx-recovery{background:var(--plan-recovery);color:var(--plan-recovery-fg)}
+.badge.proj.fx-aerobic{background:var(--plan-aerobic);color:var(--plan-aerobic-fg)}
+.badge.proj.fx-quality{background:var(--plan-quality);color:var(--plan-quality-fg)}
+.badge.proj.fx-climb{background:var(--plan-climb);color:var(--plan-climb-fg)}
+.badge.proj.fx-endurance{background:var(--plan-endurance);color:var(--plan-endurance-fg)}
+.badge.proj.fx-strength{background:var(--plan-strength);color:var(--plan-strength-fg)}
+.badge.proj.fx-rest{background:var(--plan-rest);color:var(--plan-rest-fg)}
+.badge.proj.fx-race{background:var(--plan-race);color:var(--plan-race-fg)}
+.badge.proj.fx-team{background:var(--plan-team);color:var(--plan-team-fg)}
+/* 路跑/越野/力量/休息：轨道徽章改为描边浅底 + 色点，把实色留给项目徽章 */
+.badge-set .badge.track{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:1px 9px 1px 7px}
+.badge-set .badge.track::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--badge-rest);margin-right:4px;vertical-align:1px}
+.badge-set .badge.track.road::before{background:var(--road)}
+.badge-set .badge.track.trail::before{background:var(--trail)}
+.badge-set .badge.track.strbadge::before{background:var(--badge-strength)}
+.badge-set .badge.track.rest::before{background:var(--badge-rest)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px}
+/* 计划页：固定 4 列两行（7 天 + 周总结），窄屏自动降列 */
+.week-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.week-summary{background:var(--card);border:1px solid var(--brand);border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px var(--black-a04);display:flex;flex-direction:column;min-width:0}
+.week-summary h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.week-summary .ws-body{font-size:12.5px;line-height:1.6;color:var(--sub)}
+.week-summary .ws-body b{color:var(--ink)}
+.week-summary .ws-stats{margin:6px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.week-summary .ws-list{margin:6px 0;font-size:12.5px;line-height:1.5}
+.week-summary .ws-list-title{font-weight:700;color:var(--ink);margin-bottom:3px}
+.week-summary .ws-item{display:flex;align-items:flex-start;gap:2px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.week-summary .ws-item-date{color:var(--sub);white-space:nowrap}
+.week-summary .ws-item-text{flex:1;color:var(--ink);word-break:break-word}
+.week-summary .ws-item-ops{display:flex;gap:4px;flex:none;margin-left:6px}
+.week-summary .ws-item-ops .mini{padding:1px 6px;font-size:11px}
+.week-summary .ws-edit{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.week-summary .ws-edit input[type=text]{flex:1;min-width:100px;padding:3px 6px;font-size:12px}
+.week-summary .ws-edit input[type=date]{padding:3px 4px;font-size:11px;width:auto}
+.week-summary .ws-new{margin-top:8px}
+.week-summary .ws-date-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);margin-bottom:5px}
+.week-summary .ws-date{padding:4px 6px;font-size:12px}
+.week-summary textarea{width:100%;min-height:60px;flex:none;margin:0;font-size:12.5px;resize:vertical}
+.week-summary .ws-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--sub);margin-top:6px}
+.week-summary .ws-foot .ws-save{white-space:nowrap;flex:none}
+@media(max-width:1250px){.week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.week-grid{grid-template-columns:1fr}.wrap{padding:14px}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px var(--black-a04)}
+.day.rest{opacity:.72}.day.past{opacity:.55;background:var(--surface-2);box-shadow:none}.day h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.day .focus:not(.badge){color:var(--accent);font-weight:600;font-size:12px}
+.seg{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.seg .ph{width:52px;color:var(--sub);font-weight:600;flex:none}
+.seg .dt{color:var(--ink)}
+.seg .note{color:var(--sub);font-size:11.5px}
+.str{margin-top:8px;background:var(--tint-brand);border-radius:6px;padding:8px 10px;font-size:12px}
+.str b{color:var(--brand)}
+.ex{padding:3px 0}.ex small{color:var(--sub)}
+.rationale{margin-top:8px;color:var(--sub);font-size:11.5px;font-style:italic}
+.ctrl{display:flex;gap:4px;align-items:center;margin-top:8px;font-size:12px;flex-wrap:wrap}
+.ctrl label{margin:0 0 0 8px;white-space:nowrap}
+.ctrl input{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:4px}
+.ctrl input[type=checkbox]{width:auto;padding:0;margin:0 3px 0 0;vertical-align:middle}
+.cycle{background:var(--card)beb;border:1px solid var(--border-warn);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+.rpe-form,.adjust-form,.goal-form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.rpe-form label,.adjust-form label,.goal-form label{display:inline-block;margin:6px 12px 6px 0;font-size:13px}
+.rpe-legend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 16px;font-size:12.5px}
+.rpe-legend h4{margin:0 0 6px;font-size:14px}
+.rpe-legend p{margin:6px 0}
+.rpe-legend table{margin:8px 0;font-size:12px}
+.rpe-legend th{background:var(--surface-2)}
+.rpe-edit{background:var(--card)beb;border:1px solid var(--border-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.mini{padding:3px 9px;font-size:11.5px;border-radius:4px}
+.rule-line{display:flex;align-items:center;gap:10px;margin:8px 0}
+.rule-label{font-weight:700;color:var(--ink);min-width:30px;white-space:nowrap;font-size:13px}
+.adjust-rules{margin:8px 0;padding:0;background:transparent;border:0;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:12.5px}
+.adjust-rules label{margin:0 10px 4px 0;white-space:nowrap;font-size:12.5px}
+.fixed-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.fixed-row label{margin:0 7px 0 0}
+input,select{padding:6px 9px;border:1px solid var(--line);border-radius:5px;font-size:13px;font-family:inherit}
+textarea{width:100%;min-height:70px;padding:8px;border:1px solid var(--line);border-radius:5px;font-family:inherit;font-size:13px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px;border-radius:8px;overflow:auto;white-space:pre-wrap;font-size:12px;max-height:600px}
+/* 训练总览：80% 黑底 + Markdown 编译排版 */
+.md-doc{background:var(--code-bg);color:var(--code-ink);padding:18px 24px 22px;border-radius:10px;overflow:auto;max-height:76vh;line-height:1.68;font-size:13.5px;box-shadow:0 2px 8px var(--black-a04)}
+.md-doc>*:first-child{margin-top:0}.md-doc>*:last-child{margin-bottom:0}
+.md-doc h1,.md-doc h2,.md-doc h3,.md-doc h4{color:var(--code-head);line-height:1.4;margin:1em 0 .5em;font-weight:700}
+.md-doc h1{font-size:20px;border-bottom:1px solid var(--code-line);padding-bottom:10px}
+.md-doc h2{font-size:16px;margin-top:1.5em;padding-left:10px;border-left:3px solid var(--code-head)}
+.md-doc h3{font-size:14.5px}
+.md-doc p{margin:.55em 0}
+.md-doc strong{color:var(--white-a96)}
+.md-doc ul,.md-doc ol{margin:.5em 0;padding-left:22px}
+.md-doc li{margin:.28em 0}
+.md-doc li::marker{color:var(--code-head)}
+.md-doc blockquote{margin:.8em 0;padding:8px 14px;background:var(--code-surface);border-left:3px solid var(--code-head);border-radius:0 6px 6px 0}
+.md-doc blockquote p{margin:.2em 0}
+.md-doc code{background:var(--code-surface);padding:1px 5px;border-radius:4px;font-family:Consolas,"Courier New",monospace;font-size:12.5px;word-break:break-word}
+.md-doc pre.md-code{padding:12px 14px;white-space:pre;max-height:none}
+.md-doc pre.md-code code{background:none;padding:0}
+.md-doc hr{border:0;border-top:1px solid var(--code-line);margin:1.2em 0}
+.md-doc a{color:var(--code-head);text-decoration:underline}
+.md-doc .md-table-wrap{overflow:auto;max-width:100%;margin:.8em 0;border:1px solid var(--code-line);border-radius:6px}
+.md-doc table{width:auto;min-width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
+.md-doc th,.md-doc td{padding:6px 10px;border-bottom:1px solid var(--code-line);white-space:nowrap;text-align:right}
+.md-doc th{background:var(--code-surface);color:var(--code-head);font-weight:700}
+.md-doc tbody tr:nth-child(even){background:var(--code-surface)}
+.md-doc tbody tr:last-child td{border-bottom:0}
+.msg{padding:10px 14px;border-radius:6px;margin:10px 0;font-size:13px}
+.msg.err{background:var(--tint-danger);color:var(--warn);border:1px solid var(--border-danger)}
+.msg.ok{background:var(--tint-success);color:var(--success);border:1px solid var(--border-success)}
+#status{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+/* 经期模块 */
+.cycle-top{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:16px}
+.cycle-left{display:flex;gap:16px;align-items:center;min-width:0}
+.ring-col{width:230px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring-col .legend{justify-content:center;margin-top:0}
+.cyc-side{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.cycle-right{min-width:0}
+@media(max-width:1100px){.cycle-top{grid-template-columns:1fr}.cycle-left{flex-wrap:wrap}}
+.ring-wrap{flex:none;position:relative;width:230px;height:230px}
+.ring-wrap svg{width:230px;height:230px;display:block}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ring-center .d{font-size:12px;color:var(--sub)}
+.ring-center .big{font-size:30px;font-weight:800;line-height:1.1}
+.ring-center .ph{font-size:15px;font-weight:700;margin-top:2px}
+.cyc-side h3{margin:0 0 8px;font-size:15px}
+.cyc-settings{margin:2px 0;padding:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+.cyc-settings label{margin-right:10px;font-size:13px}
+.cyc-settings input{width:70px}
+/* 实际经期登记 / 实时预测 / 上个经期实际时长 */
+.cyc-manage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:16px}
+.cm-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cm-row label{font-size:13px}
+.cm-row input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.cm-cards{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.cm-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)df7;min-width:0}
+.cm-card h4{margin:0 0 6px;font-size:14px}
+.cm-days{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cm-day{font-size:11.5px;padding:3px 7px;border-radius:6px;background:var(--tint-accent);color:var(--danger);border:1px solid var(--border-danger)}
+.cm-day.today{outline:2px solid var(--today-ring);outline-offset:1px}
+.cm-day.past{background:var(--tint-neutral-mid);color:var(--sub);border-color:var(--line)}
+.hcal-day.pickable{cursor:pointer}
+.hcal-day.pickable:hover{background:var(--tint-info)}
+.hcal-day.picked{outline:2px solid var(--badge-strength);outline-offset:-2px}
+@media(max-width:1100px){.cm-cards{grid-template-columns:1fr}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+/* 目标总览 */
+.overview-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.ov-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:12px 14px}
+.ov-card .ovh{font-weight:700;font-size:14px;margin-bottom:4px}
+.ov-card .ovw{color:var(--sub);font-size:12px}
+.ov-card p{margin:6px 0 0;font-size:12.5px}
+.ov-card.cur{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+/* 目标训练 · 按周导航条 */
+.goal-target{margin:0 0 10px}
+.goal-target .gt-line{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;line-height:1.75}
+.goal-target .gt-lv{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.goal-target .gt-lv.ok{background:var(--tint-brand);color:var(--brand)}
+.goal-target .gt-lv.mid{background:var(--tint-accent);color:var(--accent-deep,var(--accent))}
+.goal-target .gt-lv.warn{background:var(--tint-warn,var(--tint-highlight));color:var(--warn)}
+.goal-target .gt-lv.bad{background:var(--tint-danger);color:var(--danger)}
+.goal-week-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.gwb-title{font-weight:700;font-size:14px;color:var(--ink)}
+.gwb-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.gwb-badge{display:inline-block;background:var(--tint-brand);color:var(--brand);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.gwb-sub{font-size:12px;color:var(--sub)}
+.gwb-saved{font-size:12px;color:var(--success);font-weight:600}
+.gwb-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.gwb-actions button{padding:4px 10px;font-size:12.5px}
+.goal-week-empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--line-strong);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.7;color:var(--ink)}
+.goal-week-empty .gwe-title{font-weight:700;font-size:14px;margin-bottom:6px}
+.goal-week-empty .gwe-row{margin:3px 0}
+.goal-week-empty .gwe-hint{color:var(--sub);font-size:12px;margin:8px 0}
+.goal-week-empty button{margin-top:4px}
+/* RPE · 周总结酸痛同步 */
+.rpe-sore{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px}
+.rpe-sore h4{margin:0 0 6px;font-size:14px}
+.rpe-sore h4 .hint{font-weight:400;font-size:12px;margin-left:6px}
+.rpe-sore table{width:100%}
+.rpe-sore td,.rpe-sore th{vertical-align:top}
+.adjust-form label.top-select{font-weight:600;margin-top:2px;margin-bottom:3px}
+#planWeek{width:58px;text-align:center;font-weight:600}
+#planYear{width:74px;font-weight:600}
+.hcal-row.pickweek .hcal-week{outline:2px dashed var(--brand);outline-offset:1px}
+.badge.strbadge{background:var(--badge-strength)}
+/* 最近一年周期统计 */
+.cyc-year{margin:0 0 16px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.cyc-year .yr-title{font-weight:700;font-size:13px;margin-bottom:8px}
+.cyc-year .yr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.cyc-year .yr-kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+.cyc-year .yr-kpi .k{font-size:11px;color:var(--sub)}
+.cyc-year .yr-kpi .v{font-size:19px;font-weight:800;line-height:1.3}
+.cyc-year .yr-kpi .v small{font-size:11px;font-weight:500;color:var(--sub)}
+.cyc-year .yr-kpi .s{font-size:11px;color:var(--sub)}
+.cyc-year .yr-suggest{margin-top:8px;font-size:12.5px}
+.body-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.body-card h3{margin:0 0 12px;font-size:16px}
+.formula{background:var(--tint-neutral-mid);border-left:3px solid var(--brand);padding:9px 12px;font-size:12.5px;color:var(--sub);margin-bottom:14px;border-radius:0 6px 6px 0}
+.body-form,.zone-pcts,.shoe-form{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+label{font-size:13px;color:var(--ink)}
+input[type=number],input[type=text],select,input:not([type]){border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:13px;background:var(--card)}
+.zone-pcts label{min-width:132px}
+.zone-pcts input{width:52px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+th{background:var(--surface-2);font-weight:600}
+.z-sample{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;color:var(--card);font-size:11px}
+.shoe-group{margin-top:14px}
+.shoe-group h4{margin:0 0 8px;font-size:14px}
+.shoe-card{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--surface)}
+.shoe-card .sh-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.shoe-card .sh-head b{font-size:14px}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;font-size:12.5px}
+.spec-grid div{padding:3px 0}
+.spec-grid b{color:var(--sub);font-weight:600}
+.pending{color:var(--warn);font-size:12px}
+.failed{color:var(--warn);font-size:12px}
+/* 轨迹分组 */
+.trk-group{margin-bottom:22px}
+.trk-group h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 1px 3px var(--black-a04)}
+.trk img{width:100%;display:block;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.trk .trk-nosvg{padding:30px 0;text-align:center;color:var(--sub);font-size:12px}
+.trk-meta{padding-top:8px;font-size:12.5px}
+.trk-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk-info{color:var(--sub);margin:3px 0}
+.trk-links a,.trk-links button{color:var(--brand);font-family:inherit;font-size:inherit;font-weight:600;line-height:inherit;text-decoration:underline;background:none;border:none;cursor:pointer;padding:0}
+.trk-links button.on{color:var(--warn)}
+/* 轨迹地图 */
+.map-toolbar{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.map-toolbar label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--sub)}
+.map-toolbar select,.map-toolbar input[type=text]{padding:4px 7px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px;background:var(--card);color:var(--ink)}
+.map-toolbar input[type=text]{width:130px}
+.map-toolbar button{min-width:auto}
+.map-toolbar button.act{background:var(--warn);border-color:var(--warn);color:var(--card)}
+/* 轨迹地图：左 75% 地图 + 右 25% 快速路线叠加 */
+.map-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px;margin-bottom:12px;align-items:stretch}
+.map-stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-map);height:520px}
+#trackMap{height:100%;width:100%}
+#trackMap .leaflet-container{background:var(--surface-map)}
+.map-side{height:520px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.map-side-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.map-side-head b{font-size:13px;white-space:nowrap}
+.map-side-head .hint{flex:1 1 auto;text-align:right;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-side-head button{flex:0 0 auto;padding:2px 8px;font-size:11px}
+.map-side-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 4px;align-content:start}
+.map-side-item{display:flex;align-items:flex-start;gap:6px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;line-height:1.35;min-width:0}
+.map-side-item:hover{background:var(--tint-neutral-mid)}
+.map-side-item.on{background:var(--tint-brand)}
+.map-side-item input{flex:0 0 auto;margin:2px 0 0;cursor:pointer;accent-color:var(--brand)}
+.map-side-item .ms-main{min-width:0;display:flex;flex-direction:column}
+.map-side-item .ms-date{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-side-item.on .ms-date{color:var(--warn)}
+.map-side-item .ms-name,.map-side-item .ms-info{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-side-item .ms-info{font-size:11px}
+.map-side-empty{padding:16px 8px;color:var(--sub);font-size:12px;text-align:center}
+@media(max-width:960px){.map-layout{grid-template-columns:1fr}.map-side{height:220px}}
+.map-compliance{position:absolute;left:0;bottom:0;z-index:500;background:var(--white-a92);border-top-right-radius:6px;padding:3px 9px;font-size:11px;color:var(--ink);max-width:calc(100% - 20px);line-height:1.5}
+.map-legend{position:absolute;right:10px;bottom:28px;z-index:500;background:var(--white-a94);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;color:var(--ink);line-height:1.6}
+.map-legend .bar{height:8px;width:150px;border-radius:3px;margin:3px 0;background:linear-gradient(90deg,var(--elev-1),var(--elev-2),var(--elev-3),var(--elev-4),var(--elev-5))}
+/* 轨迹图例：已叠加轨迹汇总（日期 + km），可放地图右侧或下侧 */
+.map-track-legend{position:absolute;z-index:510;display:none;background:var(--white-a95);border:1px solid var(--line);border-radius:6px;padding:5px 8px 6px;font-size:11px;line-height:1.5;color:var(--ink);box-shadow:0 2px 10px var(--shadow)}
+.map-track-legend.show{display:block}
+.map-track-legend .mtl-title{font-weight:700;font-size:11px;color:var(--ink);margin-bottom:2px;white-space:nowrap}
+.map-track-legend .mtl-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-track-legend.right{top:10px;right:10px;max-width:196px;max-height:calc(100% - 118px);overflow:hidden}
+.map-track-legend.right .mtl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 8px}
+.map-track-legend.bottom{left:10px;right:auto;max-width:calc(100% - 200px);bottom:30px;overflow:hidden}
+.map-track-legend.bottom .mtl-list{display:flex;flex-wrap:wrap;gap:1px 10px;max-height:52px;overflow:hidden}
+.map-status{position:absolute;left:10px;top:10px;z-index:500;background:var(--white-a95);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;max-width:70%;display:none}
+.map-elev{position:absolute;left:10px;top:78px;z-index:500;display:none;background:var(--white-a94);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--ink);pointer-events:none;white-space:nowrap}
+.map-elev.show{display:block}
+.map-elev b{font-weight:600;color:var(--warn)}
+.map-status.show{display:block}
+.map-status.err{color:var(--warn);border-color:var(--border-danger)}
+.map-draw-hint{position:absolute;right:10px;top:10px;z-index:500;background:var(--warn);color:var(--card);border-radius:6px;padding:4px 10px;font-size:12px;display:none}
+.map-draw-hint.show{display:block}
+.map-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:520;display:none;background:var(--white-a96);border:1px solid var(--line);border-radius:10px;padding:14px 20px;max-width:440px;text-align:center;font-size:12.5px;color:var(--sub);line-height:1.6;box-shadow:0 8px 26px var(--shadow)}
+.map-empty.show{display:block}
+.map-empty b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:4px}
+/* 配速校准 */
+.pace-table td,.pace-table th{padding:5px 8px;font-size:12.5px}
+.pace-table tr.hit-easy td{background:var(--tint-success)}
+.pace-table tr.hit-tempo td{background:var(--card)7ed}
+.pace-pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700;margin-left:4px}
+.pace-pill.e{background:var(--pace-e);color:var(--card)}.pace-pill.t{background:var(--pace-t);color:var(--card)}.pace-pill.v{background:var(--danger);color:var(--card)}.pace-pill.r{background:var(--badge-strength);color:var(--card)}.pace-pill.s{background:var(--ink);color:var(--card)}
+.pace-table tr.hit-vo2 td{background:var(--tint-danger)}
+.pace-table tr.hit-rep td{background:var(--tint-accent)}
+.pace-table tr.hit-speed td{background:var(--tint-neutral-mid)}
+.seg.int{background:var(--card)7ed;border-radius:6px;padding-left:6px;padding-right:6px}
+.seg.int .ph{color:var(--danger)}
+.method-box{margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.method-box summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--brand)}
+.method-box[open] summary{margin-bottom:8px}
+/* 佳明课程导出 */
+.fit-out{display:none;background:var(--tint-brand);border:1px solid var(--border-pale);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.fit-out .fit-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fit-out .dlbtn{display:inline-block;background:var(--brand);color:var(--card);text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:700;font-size:13px}
+.fit-out .dlbtn:hover{background:var(--brand-dark)}
+.fit-list{margin:8px 0;padding-left:22px;font-size:12.5px}
+.fit-list li{margin:3px 0}
+.fit-out code{background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-size:12px}
+/* 比赛日历 / 历史计划 */
+.regular-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr) minmax(0,.85fr);gap:16px;align-items:stretch;margin-bottom:14px}
+@media(max-width:1100px){.regular-top{grid-template-columns:1fr}}
+.rt-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}
+.rt-card h4{margin:0 0 8px;font-size:13.5px}
+.cal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.cal-nav b{font-size:14px}
+.hcal-head,.hcal-row{display:grid;grid-template-columns:66px repeat(7,minmax(0,1fr));gap:4px}
+.hcal-head div{text-align:center;font-size:11.5px;color:var(--sub);padding:2px 0}
+.hcal-row{margin-bottom:4px}
+.hcal-week{width:100%;padding:3px 2px;font-size:11px;border-radius:6px;background:var(--surface-2);color:var(--sub);border:1px solid var(--line);font-weight:600;cursor:pointer;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.hcal-week .hw-y{font-size:9.5px;font-weight:500;opacity:.85}
+.hcal-week .hw-n{font-size:11px}
+.hcal-week:hover{background:var(--tint-success);color:var(--brand)}
+.hcal-week.static{cursor:default;text-align:center}
+.hcal-week.static:hover{background:var(--surface-2);color:var(--sub)}
+.hcal-row.sel .hcal-week,.hcal-row.planweek .hcal-week{background:var(--brand);color:var(--card);border-color:var(--brand)}
+.hcal-day{position:relative;min-height:40px;border:1px solid transparent;border-radius:6px;padding:3px 5px;font-size:12px;background:var(--card);cursor:pointer}
+.hcal-day.plain{cursor:default}
+.hcal-day.out{opacity:.42}
+.hcal-day.today{outline:2px solid var(--today-ring);outline-offset:-2px}
+.hcal-row.sel .hcal-day,.hcal-row.planweek .hcal-day{background:var(--tint-success)}
+.hcal-day.raceday,.hcal-row.sel .hcal-day.raceday,.hcal-row.planweek .hcal-day.raceday{background:var(--tint-danger)}
+.hcal-day .hbar{position:absolute;left:4px;right:4px;height:4px;border-radius:2px;pointer-events:none}
+.hcal-day .hbar.train{bottom:3px;background:var(--brand)}
+.hcal-day .hbar.race{bottom:3px;background:var(--danger)}
+.hcal-day .hbar.train + .hbar.race{bottom:8px}
+.badge.race{background:var(--danger)}
+.race-card{border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-bottom:6px;background:var(--surface)}
+.race-card .rc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:22px}
+.race-card .rc-cd{font-size:12px;font-weight:700;color:var(--accent);line-height:1.3}
+.race-card .rc-main{font-size:12.5px;margin:1px 0 0;line-height:1.45}
+.race-card .rc-ops .mini{padding:2px 9px;font-size:11.5px;line-height:1.4}
+.rc-tag{display:inline-block;font-size:10.5px;line-height:1.5;padding:0 5px;border-radius:4px;background:var(--tint-danger);color:var(--danger);font-weight:600;vertical-align:1px}
+.race-form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);margin:0 0 8px}
+.race-form input,.race-form select{width:100%;font-size:12.5px;padding:5px 8px}
+.race-form label.chk-line{flex-direction:row;align-items:center;gap:6px;margin:-2px 0 8px;cursor:pointer;user-select:none}
+.race-form label.chk-line input{width:auto;padding:0;margin:0;flex:0 0 auto}
+.race-form label.hidden,.race-form .race-field.hidden{display:none}
+.race-form .race-field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);margin:0 0 8px}
+.rf-row{display:flex;gap:8px;align-items:flex-start}
+.rf-row>label{flex:1 1 0;min-width:0}
+.rf-row input,.rf-row select{width:100%;min-width:0}
+.rd-row{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.rd-row .rd-date{flex:0 0 86px;font-size:12px;color:var(--sub);white-space:nowrap}
+.rd-row .msel{flex:1;min-width:0}
+.rc-days{margin:3px 0 0;padding:3px 6px;background:var(--card);border:1px dashed var(--line);border-radius:6px}
+.rc-day{font-size:11.5px;color:var(--sub);line-height:1.55}
+.rc-day b{color:var(--ink);font-weight:600;margin-right:4px}
+.rc-day.muted{color:var(--badge-rest)}
+.msel{position:relative}
+.msel-btn{width:100%;text-align:left;background:var(--card);color:var(--ink,var(--ink));border:1px solid var(--line);border-radius:6px;font-size:12.5px;padding:5px 24px 5px 8px;position:relative;cursor:pointer;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msel-btn:hover{background:var(--surface-2)}
+.msel-btn::after{content:"▾";position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:11px}
+.msel-btn.placeholder{color:var(--badge-rest)}
+/* 轨迹分组：把已勾选的轨迹存为命名分组，点分组名直接叠加整组，支持后续增删改 */
+.map-groups{flex:0 0 auto;border-bottom:1px solid var(--line);padding:6px 8px 7px;background:var(--surface)}
+.map-groups-bar{display:flex;align-items:center;gap:6px}
+.map-groups-bar b{font-size:12px;white-space:nowrap}
+.map-groups-bar .hint{flex:1 1 auto;text-align:right;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.map-groups-bar button{flex:0 0 auto;padding:2px 8px;font-size:11px}
+.map-groups-empty{font-size:11px;color:var(--sub);padding:3px 0 1px}
+.map-group-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;max-height:58px;overflow-y:auto;overscroll-behavior:contain}
+.map-gchip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-width:100%}
+.map-gchip .mg-main{border:0;background:none;border-radius:0;padding:2px 4px 2px 9px;font-size:11.5px;color:var(--ink);font-weight:600;cursor:pointer;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-gchip .mg-edit{border:0;background:none;border-left:1px solid var(--line);border-radius:0;padding:2px 6px;font-size:11px;color:var(--sub);cursor:pointer;line-height:1.3}
+.map-gchip .mg-main:hover,.map-gchip .mg-edit:hover{background:var(--tint-success);color:var(--brand)}
+.map-gchip.on{border-color:var(--brand);background:var(--tint-success)}
+.map-gchip.on .mg-main{color:var(--brand)}
+.map-gchip.editing{border-color:var(--warn);background:var(--card)7ed}
+.map-gchip.editing .mg-main{color:var(--warn)}
+.map-group-edit{display:none;margin-top:5px;padding:5px 6px;border:1px dashed var(--warn);border-radius:6px;background:var(--card)beb}
+.map-group-edit.show{display:block}
+.map-group-edit .mge-line{font-size:11.5px;color:var(--warn);line-height:1.45}
+.map-group-edit .mge-ops{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.map-group-edit button{padding:1px 8px;font-size:11px}
+.msel-pop{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px var(--shadow);padding:4px 0;max-height:200px;overflow:auto}
+.msel-pop.hidden{display:none}
+.msel-item{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:6px;margin:0!important;padding:4px 9px;font-size:12.5px!important;color:var(--ink,var(--ink))!important;cursor:pointer}
+.msel-item:hover{background:var(--tint-neutral-mid)}
+.msel-item input{width:auto!important;padding:0!important;margin:0!important;flex:0 0 auto}
+.msel-chk{display:flex;align-items:center;gap:6px;flex:1;min-width:0;cursor:pointer;font-weight:400}
+.msel-cnt{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.msel-cnt.hidden{display:none}
+.msel-cnt button{width:18px!important;height:18px!important;line-height:1;padding:0!important;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer;flex:0 0 auto}
+.msel-cnt button:hover{background:var(--tint-neutral-mid)}
+.msel-cnt b{min-width:14px;text-align:center;font-size:12px;font-weight:600}
+.unit-input{position:relative}
+.unit-input input{width:100%;padding-right:32px}
+.unit-input span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--sub);pointer-events:none}
+.race-form button{width:100%}
+.race-btns{display:flex;gap:6px}
+.race-btns button{flex:1;width:auto}
+.race-btns button.hidden{display:none}
+.race-form.editing{border:1px solid var(--brand);border-radius:8px;padding:8px 9px 2px;background:var(--tint-brand)}
+.race-card .rc-ops{display:flex;gap:5px;align-items:center;margin-left:auto}
+.hr-ops{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}
+.hist-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start;margin-bottom:14px}
+.hist-top .hist-done{margin-top:0}
+@media(max-width:1000px){.hist-top{grid-template-columns:1fr}}
+.hist-week-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.hist-week-head h3{margin:0;font-size:15px}
+.hist-race{display:flex;flex-direction:column;gap:6px}
+.hist-races-card{margin-top:14px}
+.hist-race-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch}
+.hist-race-grid .hr-item{display:flex;flex-direction:column;min-width:0}
+.hist-race-grid .hint{grid-column:1/-1}
+@media(max-width:1100px){.hist-race-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.hist-race-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hr-item{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;background:var(--surface)}
+.hr-item .hr-date{font-weight:700;word-break:break-word}
+.hr-item .hr-line{color:var(--sub);font-size:11.5px;margin-top:1px;word-break:break-word}
+.hist-race-grid .hr-ops{margin-top:auto}
+.hr-item select{font-size:11.5px;padding:2px 4px;margin-left:2px}
+.hist-done{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.hist-done h4{margin:0 0 6px;font-size:13.5px}
+.hist-done .done-block{margin-bottom:8px}
+.hist-done .done-block h4{font-size:13px;margin:6px 0 4px;color:var(--brand)}
+.hist-done .done-row{font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.hist-done .done-row .ws-item-date{color:var(--sub)}
+.hist-legend i{display:inline-block;width:14px;height:5px;border-radius:2px;vertical-align:middle;margin:0 3px 0 6px}
+.hist-legend i.train{background:var(--brand)}
+.hist-legend i.race{background:var(--danger)}
+.cal-nav .hist-del{margin-left:auto;white-space:nowrap}
+
+/* 右上角主题切换器 */
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.theme-picker{display:flex;gap:6px;flex:none;align-items:center}
+.tp-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--white-a92);color:var(--ink);border:1px solid transparent;font-size:12px;font-weight:600;box-shadow:0 1px 3px var(--black-a04)}
+.tp-btn:hover{background:var(--card)}
+.tp-btn.on{border-color:var(--card);box-shadow:0 0 0 2px var(--brand-soft)}
+.tp-dots{display:inline-flex;gap:3px}
+.tp-dots i{width:9px;height:9px;border-radius:50%;display:block}
+@media(max-width:720px){.hdr-top{gap:10px}.tp-btn{padding:4px 7px;font-size:11px}}
+/* 首次使用引导（仅示例数据模式显示） */
+.onboard{background:var(--brand-tint);border-bottom:1px solid var(--border-pale);padding:10px 28px}
+.onboard[hidden]{display:none}
+.ob-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ob-head b{color:var(--brand-dark);font-size:13.5px}
+.ob-tag{background:var(--card);color:var(--brand);border:1px solid var(--border-pale);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600}
+.ob-head button{margin-left:auto}
+.ob-head button+button{margin-left:0}
+.ob-body{margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ob-body[hidden]{display:none}
+.ob-step{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.ob-step.done{border-color:var(--border-success);background:var(--tint-success)}
+.ob-step h4{margin:0;font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.ob-step h4 .ob-state{font-size:11px;font-weight:600;border-radius:10px;padding:1px 7px;background:var(--tint-warn);color:var(--warn)}
+.ob-step.done h4 .ob-state{background:var(--card);color:var(--success)}
+.ob-step p{margin:0;font-size:12px;color:var(--sub);line-height:1.55}
+.ob-step code{background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11.5px;color:var(--ink)}
+.ob-form{display:flex;flex-direction:column;gap:6px}
+.ob-form input,.ob-form select{padding:5px 8px;font-size:12px;width:100%}
+.ob-form .ob-hint{font-size:11px;color:var(--sub);line-height:1.45}
+.ob-form .ob-row{display:flex;gap:6px;align-items:center}
+.ob-form button{padding:5px 10px;font-size:12px;white-space:nowrap}
+.ob-link{color:var(--brand);font-size:11.5px;text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;font-weight:600}
+.ob-foot{grid-column:1/-1;font-size:11.5px;color:var(--sub)}
+@media(max-width:1040px){.ob-body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <div>
+      <h1>步衡 · Buheng-StrideBalance</h1>
+      <p>AI 跑步教练 · 7 天微周期（路跑 / 越野）+ 力量训练 + 经期阶段联动 · 数据来自佳明中国 Personal API（只读）</p>
+    </div>
+    <div id="themePicker" class="theme-picker" aria-label="更换主题"></div>
+  </div>
+</header>
+<div id="onboardBar" class="onboard" hidden>
+  <div class="ob-head">
+    <b>示例数据模式</b>
+    <span class="ob-tag">当前显示的是合成示例，不含任何真实个人信息</span>
+    <button type="button" id="obToggle" class="ghost mini">展开首次使用指引</button>
+    <button type="button" id="obClear" class="ghost mini" title="删除全部示例文件，不影响之后新增的数据">清空示例数据</button>
+    <button type="button" id="obClose" class="ghost mini" title="收起提示，下次刷新仍会显示">收起</button>
+  </div>
+  <div id="obBody" class="ob-body" hidden>
+    <div class="ob-step" id="obStep1">
+      <h4>① AI 模型服务（生成计划需要） <span class="ob-state">待配置</span></h4>
+      <p>用于「生成本周计划 / 目标训练 / 跑鞋分析」一键生成。三选一即可（本地 Ollama、DeepSeek 官方 API、WorkBuddy 云服务），配置仅保存在本机 <code>config.json</code>（已被 <code>.gitignore</code> 排除），不会上传。不使用这些一键生成功能可完全跳过，也可自行整理训练背景交给任意 AI 工具再手工回填。</p>
+      <div class="ob-form">
+        <select id="obProvider">
+          <option value="ollama">本地 Ollama（零密钥、完全本机）</option>
+          <option value="deepseek">DeepSeek 官方 API（自申 sk- Key）</option>
+          <option value="workbuddy">WorkBuddy 云服务（需应用环境）</option>
+          <option value="custom">其他 OpenAI 兼容端点 / LM Studio</option>
+        </select>
+        <input id="obEp" type="text" placeholder="endpoint，如 http://127.0.0.1:11434/v1">
+        <input id="obKey" type="password" placeholder="apiKey（本地 Ollama 留空；DeepSeek 填 sk-...）">
+        <input id="obPk" type="password" placeholder="publishableKey（仅 WorkBuddy 云服务填 wbpk_...）">
+        <div class="ob-row"><input id="obModel" type="text" value="qwen2.5:14b" placeholder="模型名"><button type="button" id="obSaveCfg">保存</button></div>
+        <p class="ob-hint" id="obProviderHint"></p>
+      </div>
+    </div>
+    <div class="ob-step" id="obStep2">
+      <h4>② 天地图 Key（在线底图需要） <span class="ob-state">待配置</span></h4>
+      <p>到<a class="ob-link" href="https://cloudcenter.tianditu.gov.cn/center/development/developerAuth" target="_blank" rel="noopener">天地图开发者中心</a>注册并认证为个人开发者，创建「浏览器端」应用获取 <code>tk</code>（旧 <code>console.tianditu.gov.cn</code> 已停用）；仅存本机项目目录内 <code>config\tianditu-tk</code>（已被 .gitignore 排除），支持每行一个 Key 轮询以应对限流。不填也能使用离线路网与轨迹。</p>
+      <div class="ob-form">
+        <input id="obTk" type="password" placeholder="天地图 tk（可留空，先体验离线模式）">
+        <div class="ob-row"><button type="button" id="obSaveTk">保存 Key</button><button type="button" id="obGoMap" class="ghost">先看轨迹页</button></div>
+      </div>
+    </div>
+    <div class="ob-step" id="obStep3">
+      <h4>③ 佳明中国 Personal API Key（同步手表需要） <span class="ob-state">待配置</span></h4>
+      <p>按佳明中国 Personal API 官方流程申请个人开发者密钥（只读授权，步衡不会写入你的 Garmin Connect 数据），粘贴到下方；仅写入项目目录内 <code>config\garmin\connect-personal-api-key</code>（已被 .gitignore 排除）。完成后点「同步手表」，首次同步自动回填去年 1 月 1 日至今的数据（约 1 分钟），之后为增量同步。</p>
+      <div class="ob-form">
+        <input id="obGarminKey" type="password" placeholder="佳明 Personal API Key">
+        <div class="ob-row"><button type="button" id="obSaveGarmin">保存凭据</button><button type="button" id="obSyncNow" class="ghost">同步手表</button></div>
+      </div>
+    </div>
+    <div class="ob-foot">三步可按任意顺序完成；配置完成后点上方「清空示例数据」，即可开始记录自己的训练。所有凭据只保存在项目内已被忽略的 <code>config</code> 目录或 <code>config.json</code>，不进入 Git 仓库、不向第三方上传。详细申请步骤见 README「凭证申请与安全保存」。</div>
+  </div>
+</div><div class="tabs">
+  <div class="tab active" data-p="regular">常规训练</div>
+  <div class="tab" data-p="goal">目标训练</div>
+  <div class="tab" data-p="history">历史计划</div>
+  <div class="tab" data-p="cycle">经期记录</div>
+  <div class="tab" data-p="rpe">RPE 反馈</div>
+  <div class="tab" data-p="body">身体基础</div>
+  <div class="tab" data-p="overview">训练总览</div>
+  <div class="tab" data-p="tracks">轨迹</div>
+  <div class="tabs-sync">
+    <span class="sync-state" id="syncState">尚未同步</span>
+    <button type="button" id="syncGarminBtn" title="从佳明中国 Personal API 增量拉取新活动、轨迹与身体状态（静息心率等）；凭据只存本机">同步手表</button>
+  </div>
+</div>
+<div class="wrap">
+  <div id="status"></div>
+  <div id="msg"></div>
+
+  <!-- 常规训练 -->
+  <section class="panel active" id="p-regular">
+    <div class="regular-top">
+      <div class="rt-card">
+        <div class="cal-nav">
+          <b id="rcalTitle"></b>
+          <button id="rcalPrev" class="ghost mini">‹ 上月</button>
+          <button id="rcalNext" class="ghost mini">下月 ›</button>
+          <button id="rcalToday" class="ghost mini">回到今天</button>
+        </div>
+        <div class="hcal-head" id="rcalHead"></div>
+        <div id="rcalGrid"></div>
+        <div class="hint" style="margin-top:auto;padding-top:8px">浅绿底=本周计划所在周；红色条=比赛日（多日赛连续标红）；周次为「年+ISO 周次」；点击周次或日期可回查该周计划（转到「历史计划」）。</div>
+      </div>
+      <div class="rt-card">
+        <h4>未来比赛 <span class="hint">比赛当天为倒数 0 天</span></h4>
+        <div id="raceUpcoming"><div class="hint">加载中…</div></div>
+      </div>
+      <div class="rt-card">
+        <h4 id="raceFormTitle">添加比赛</h4>
+        <div class="race-form" id="raceForm">
+          <div class="rf-row">
+            <label>日期 <input type="date" id="raceDate"></label>
+            <label class="multi-end hidden" id="raceEndWrap">结束日期 <input type="date" id="raceEnd"></label>
+          </div>
+          <label class="chk-line"><input type="checkbox" id="raceMulti"> 多日比赛（跨多天）</label>
+          <div class="rf-row">
+            <label>地点 <input id="raceLoc" placeholder="如：城市·公园/赛场"></label>
+            <label>项目
+              <select id="raceSport"><option value="">请选择项目</option><option value="定向越野">定向越野</option><option value="路跑">路跑</option><option value="越野跑">越野跑</option></select>
+            </label>
+          </div>
+          <div class="race-field hidden" id="raceSubWrap">定向越野项目（可多选；同一天同一项目多场可点 +）
+            <div class="msel" id="raceSub">
+              <button type="button" class="msel-btn placeholder" id="raceSubBtn">请选择（可多选）</button>
+              <div class="msel-pop hidden" id="raceSubPop"></div>
+            </div>
+          </div>
+          <div class="race-field hidden" id="raceMultiWrap">定向越野项目（按日期选择，可多选；同一天同一项目多场可点 +）
+            <div id="raceDayList"></div>
+            <div class="hint">某天未勾选任何项目＝当天无比赛，照常排课；同一天勾选多个项目或把同一项目加到 2 场＝当天多场。</div>
+          </div>
+          <div class="race-field hidden" id="raceRoadWrap">路跑距离
+            <div class="unit-input"><input type="number" id="raceRoadDist" min="0" step="0.1" inputmode="decimal" placeholder="如：10"><span>km</span></div>
+          </div>
+          <div class="race-btns">
+            <button id="raceAdd">添加比赛</button>
+            <button id="raceCancelEdit" class="ghost hidden">取消修改</button>
+          </div>
+        </div>
+        <div class="hint">比赛日不排训练（多日赛只对登记了比赛的日期按比赛日处理，无比赛的日子照常排课）；倒数 1–2 天不排质量课/力量并缩短，3–4 天不排 VO2max 并减量。添加、修改或删除比赛后，需点「生成本周计划」重新生成才会作用到课表。</div>
+      </div>
+    </div>
+    <div id="raceMsg"></div>
+    <div class="plan-top">
+      <div class="plan-left">
+        <div class="adjust-form">
+          <div class="bar">
+            <label class="top-select"><select id="planYear" title="要生成的自然周所属 ISO 周年（跨年周按周四所在年计）"></select> 年 第 <input id="planWeek" type="number" min="1" max="53" step="1" inputmode="numeric" title="要生成的自然周（ISO 周次，与上方月历的「年 第 N 周」一致；默认当前计划所在周）"> 周</label>
+            <span class="hint" id="planWeekHint"></span>
+            <label class="top-select"><span id="dpwLabelTxt">本周</span>可训练
+              <select id="dpw"><option value="1">1 天</option><option value="2">2 天</option><option value="3">3 天</option><option value="4" selected>4 天</option><option value="5">5 天</option><option value="6">6 天</option><option value="7">7 天</option></select>
+            </label>
+          </div>
+      <div class="rule-line"><b class="rule-label">调整</b><input id="adjustNote" size="60" placeholder="如：这两天出差只能室内跑；右膝酸痛降强度"></div>
+      <div class="adjust-rules">
+        <div class="fixed-row">
+          <b class="rule-label">休息</b>
+          <label><input type="checkbox" class="wd-skip" value="0"> 周一</label>
+          <label><input type="checkbox" class="wd-skip" value="1"> 周二</label>
+          <label><input type="checkbox" class="wd-skip" value="2"> 周三</label>
+          <label><input type="checkbox" class="wd-skip" value="3"> 周四</label>
+          <label><input type="checkbox" class="wd-skip" value="4"> 周五</label>
+          <label><input type="checkbox" class="wd-skip" value="5"> 周六</label>
+          <label><input type="checkbox" class="wd-skip" value="6"> 周日</label>
+        </div>
+        <div class="fixed-row">
+          <b class="rule-label">队训</b>
+          <label><input type="checkbox" class="wd-fixed" value="0"> 周一</label>
+          <label><input type="checkbox" class="wd-fixed" value="1"> 周二</label>
+          <label><input type="checkbox" class="wd-fixed" value="2"> 周三</label>
+          <label><input type="checkbox" class="wd-fixed" value="3"> 周四</label>
+          <label><input type="checkbox" class="wd-fixed" value="4"> 周五</label>
+          <label><input type="checkbox" class="wd-fixed" value="5"> 周六</label>
+          <label><input type="checkbox" class="wd-fixed" value="6"> 周日</label>
+        </div>
+      </div>
+          <span class="hint" style="display:block;margin-top:auto;padding-top:10px">休息日强制不排训练，队训日（工作日=内训、周末=外训）照常排课并标注。</span>
+        </div>
+      </div>
+      <div class="plan-actions">
+        <div class="pa-grid">
+          <div class="pa-col">
+            <button id="gen">生成本周计划</button>
+            <button id="backToPlan" class="ghost">回到计划</button>
+          </div>
+          <div class="pa-col">
+            <button id="exportFit" class="ghost">导出佳明课程 (.fit)</button>
+            <button id="saveWeek">保存本周计划</button>
+          </div>
+        </div>
+        <div class="plan-meta" id="planmeta"></div>
+      </div>
+    </div>
+    <div id="fitOutRegular" class="fit-out"></div>
+    <div id="cycle"></div>
+    <details class="method-box"><summary>训练课型与间歇菜单（本周质量课怎么排、阈值/VO2max 配速是多少）</summary><div id="methodList"></div></details>
+    <div class="grid week-grid" id="days"></div>
+  </section>
+
+  <!-- 目标训练 -->
+  <section class="panel" id="p-goal">
+    <div class="goal-form">
+      <b>目标训练（提升型，跨多个周期）</b><br>
+      <label>训练目标 <input id="goalText" size="46" placeholder="如：2027年3月 25km 越野赛，目标 3h30 完赛"></label>
+      <label>目标日期 <input type="date" id="goalDate"></label>
+      <label>每周可训练
+        <select id="goalDpw"><option value="3">3 天</option><option value="4" selected>4 天</option><option value="5">5 天</option></select>
+      </label><br>
+      <label>断档续接（可选）
+        <select id="goalStartCycle"><option value="">从头开始（Cycle 1 第 1 周）</option></select>
+      </label>
+      <label>从该 Cycle 的第几周起
+        <select id="goalStartWeek" disabled><option value="1">第 1 周</option></select>
+      </label>
+      <span class="hint">中断了几周后想继续：选「从 Cycle k 重新衔接」+ 该 Cycle 第 w 周，则从本周起只重新生成原计划剩余周数，并按最新身体状态/RPE 重新保守起步；不选= 从头重新生成完整计划。</span><br>
+      <button id="genGoal">生成目标训练计划</button>
+      <button id="clearGoal" class="warn">删除目标计划</button>
+      <button id="exportFitGoal" class="ghost">导出佳明课程 (.fit)</button>
+      <span class="hint" id="goalMeta"></span><br>
+      <span class="hint" id="goalBodyScore"></span>
+    </div>
+    <div id="fitOutGoal" class="fit-out"></div>
+    <div id="goalOverview"></div>
+    <div id="goalCycle"></div>
+    <div id="goalTarget" class="goal-target"></div>
+    <div id="goalWeekBar" class="goal-week-bar"></div>
+    <div class="grid week-grid" id="goalDays"></div>
+  </section>
+
+  <!-- 经期记录 -->
+  <section class="panel" id="p-cycle">
+    <div class="cycle-top">
+      <div class="cycle-left">
+        <div class="ring-col">
+          <div class="ring-wrap" id="ringWrap"></div>
+          <div class="legend" id="cycLegend"></div>
+        </div>
+        <div class="cyc-side">
+          <h3 id="cycToday">加载中…</h3>
+          <div id="cycStats" class="hint"></div>
+          <div class="cyc-settings">
+            <label>周期长度 <input type="number" id="cycLen" min="18" max="60"> 天</label>
+            <label>经期长度 <input type="number" id="perLen" min="1" max="15"> 天</label>
+            <button id="saveCycSettings">保存设置</button>
+          </div>
+          <div class="hint">实色=已确认经期/排卵记录；浅色=预测（含已标记开始但结束日待确认的经期、今天及以后按周期推算的阶段）。历史日期没有实际记录时不标注。</div>
+          <div class="hint" id="cycPeriods"></div>
+        </div>
+      </div>
+      <div class="cycle-right">
+        <div class="cal-nav">
+          <b id="calTitle"></b>
+          <button id="calPrev" class="ghost mini">‹ 上月</button>
+          <button id="calNext" class="ghost mini">下月 ›</button>
+          <button id="calToday" class="ghost mini">回到今天</button>
+        </div>
+        <div class="hcal-head" id="calHead"></div>
+        <div id="calGrid"></div>
+      </div>
+    </div>
+    <div class="cyc-manage">
+      <div class="cm-row">
+        <b>实际经期登记</b>
+        <label>日期 <input type="date" id="cycPick"></label>
+        <button id="markStart">指定为经期第一天</button>
+        <button id="markEnd" class="ghost">指定为本次经期最后一天</button>
+        <span class="hint" id="cycPickHint">点击右侧月历任一天即可填入日期；标记开始后实时生成该次经期预测天数。</span>
+      </div>
+      <div class="cm-cards">
+        <div class="cm-card" id="cycPredict"></div>
+        <div class="cm-card" id="cycLast"></div>
+      </div>
+    </div>
+    <div id="cycYear" class="cyc-year"></div>
+    <div id="cycTableWrap"></div>
+  </section>
+
+  <!-- RPE -->
+  <section class="panel" id="p-rpe">
+    <div class="rpe-form" id="rpeForm">
+      <b>录入 RPE（近 28 天回流到计划）</b><br>
+      <div id="rpeEditing" class="rpe-edit" hidden>
+        <span id="rpeEditingText"></span>
+        <button type="button" class="ghost mini" id="rpeCancelEdit">取消编辑</button>
+      </div>
+      <label>日期 <input type="date" id="rpeDate"></label>
+      <label>活动 <input id="rpeAct" size="16" placeholder="如：越野跑 8km"></label>
+      <label>RPE(1-10) <input type="number" id="rpeVal" min="1" max="10" value="5"></label>
+      <label>备注 <input id="rpeNote" size="30" placeholder="体感/疼痛/疲劳"></label>
+      <button id="rpeAdd">保存</button>
+      <label class="hint" style="display:inline-block"><input type="checkbox" id="rpeAutoRegen" checked> 保存/修改/删除后按最新 RPE 重排现有计划（约 1–2 分钟）</label>
+      <div class="hint" style="margin-top:6px">写错了随时改：下方每行有「编辑」「删除」，编辑会把该条回填到上面表单，改完点「更新」即可。</div>
+    </div>
+
+    <div class="rpe-legend">
+      <h4>RPE 概念 <span class="hint">RPE = Rating of Perceived Exertion，主观疲劳感觉评分</span></h4>
+      <p>用你自己感觉“这堂课有多累”来打分（1–10，Borg CR10 简版），不靠配速也不靠心率。心率会被睡眠、天气、咖啡因影响，RPE 直接反映呼吸、腿部酸胀、疼痛和余力，是给教练的体感反馈；它与备注一起进入近 28 天计划上下文，生成或重排时用来调整强度、恢复与课型。</p>
+      <table>
+        <tr><th>分数</th><th>体感</th><th>说话测试</th><th>呼吸方式（鼻/口）</th><th>大致对应</th></tr>
+        <tr><td><b>1–2</b></td><td>很轻松，几乎不喘</td><td>能唱歌</td><td>全程鼻呼吸，鼻吸鼻呼毫无压力</td><td>恢复跑 / 散步</td></tr>
+        <tr><td><b>3–4</b></td><td>轻松，呼吸顺畅</td><td>能完整聊天</td><td>鼻呼吸为主；可鼻吸口呼，或全程鼻呼吸</td><td>easy 有氧 / 长距离</td></tr>
+        <tr><td><b>5–6</b></td><td>有点累，能稳住节奏</td><td>只能说短句</td><td>鼻吸口呼为主，鼻呼吸开始吃力、通气不够</td><td>tempo / 阈值间歇</td></tr>
+        <tr><td><b>7–8</b></td><td>很累，呼吸急促</td><td>基本说不出话</td><td>口呼吸为主，鼻呼吸基本维持不住</td><td>VO2max 间歇 / 爬坡冲刺</td></tr>
+        <tr><td><b>9–10</b></td><td>极限，撑不了多久</td><td>说不出话</td><td>完全张口喘息，只用嘴呼吸</td><td>400m / 200m 重复、比赛冲刺</td></tr>
+      </table>
+      <p class="hint"><b>鼻呼吸参考</b>：能否只靠鼻子完成呼吸，是判断“有没有进入有氧强度”的简便标志——鼻呼吸维持得住，通常说明还在第一通气阈（VT1）以下，对应 RPE 3–4 的 easy/有氧区（纯鼻呼吸）或接近 4–5 的节奏上限（鼻吸口呼）。可在「身体基础 → 配速校准」里按自己的鼻呼吸配速设定 easy 锚点，不必套用他人的配速。</p>
+      <p class="hint">缩写：<b>RPE</b> = 主观疲劳感觉评分；<b>Z1–Z5</b> = 心率区间（身体基础页可看/调）；<b>easy / tempo / VO2max</b> = 当前生效的配速锚点（身体基础页可校准）；<b>VT1</b> = 第一通气阈（有氧阈，约等于能鼻呼吸/能说完整句子的上限）。备注建议写清“哪里疼、哪组最吃力、睡眠/疲劳”，计划会据此减量或调整。</p>
+    </div>
+    <div id="rpeList"></div>
+    <div class="rpe-sore" id="rpeSore">
+      <h4>周总结同步 · 酸痛/不适描述 <span class="hint">自动从周总结提取，随周总结更新；生成/重排计划时一并作为个人状态参考</span></h4>
+      <div id="rpeSoreList"></div>
+    </div>
+  </section>
+
+  <!-- 身体基础 -->
+  <section class="panel" id="p-body">
+    <div class="body-card">
+      <h3>身体状态（佳明同步）</h3>
+      <div class="bar" style="margin-bottom:8px">
+        <button type="button" id="bodySyncBtn" title="从佳明中国 Personal API 拉取新活动与日汇总，更新静息心率等身体状态">同步身体状态</button>
+        <span class="hint" id="bodySyncState">加载中…</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-mod">
+          <div class="stat-top">
+            <div class="stat-title"><b>静息心率 <span class="stat-period" id="rhrPeriod">· 近 28 天</span></b></div>
+            <div class="stat-nav">
+              <button type="button" id="rhrNavPrev">‹ 上一月</button>
+              <button type="button" id="rhrNavNext" disabled>下一月 ›</button>
+              <button type="button" id="rhrNavMode">年度总览</button>
+            </div>
+          </div>
+          <div class="hint stat-sub" id="rhrSummary"></div>
+          <div class="stat-chart" id="rhrTrend"></div>
+        </div>
+        <div class="stat-mod">
+          <div class="stat-top">
+            <div class="stat-title"><b>睡眠时长 <span class="stat-period" id="sleepPeriod">· 近 28 天</span></b></div>
+            <div class="stat-nav">
+              <button type="button" id="sleepNavPrev">‹ 上一月</button>
+              <button type="button" id="sleepNavNext" disabled>下一月 ›</button>
+              <button type="button" id="sleepNavMode">年度总览</button>
+            </div>
+          </div>
+          <div class="hint stat-sub" id="sleepSummary"></div>
+          <div class="sleep-legend" id="sleepLegend"></div>
+          <div class="stat-chart" id="sleepChart"></div>
+        </div>
+        <div class="stat-mod">
+          <div class="stat-top">
+            <div class="stat-title"><b>醒后身体电量峰值 <span class="stat-period" id="batteryPeriod">· 近 28 天</span></b></div>
+            <div class="stat-nav">
+              <button type="button" id="batteryNavPrev">‹ 上一月</button>
+              <button type="button" id="batteryNavNext" disabled>下一月 ›</button>
+              <button type="button" id="batteryNavMode">年度总览</button>
+            </div>
+          </div>
+          <div class="hint stat-sub" id="batterySummary"></div>
+          <div class="stat-chart" id="batteryChart"></div>
+        </div>
+      </div>
+      <div class="hint" id="rhrFoot" style="margin-top:8px"></div>
+    </div>
+
+    <div class="body-card">
+      <h3>心率区间（Karvonen 心率储备法）</h3>
+      <div class="formula" id="hrFormula"></div>
+      <div class="body-form">
+        <label>年龄 <input type="number" id="bodyAge" min="10" max="100" placeholder="请填写年龄"></label>
+        <label>静息心率 <input type="number" id="bodyRhr" min="25" max="120" step="0.1"> bpm
+          <button type="button" id="bodyRhrAutoBtn" class="ghost mini" style="margin-left:4px" title="用最近 28 天手表静息心率均值替换，并恢复为同步时自动更新">用 28 天均值</button>
+        </label>
+        <label>最大心率口径
+          <select id="bodyHrMaxMethod">
+            <option value="tanaka">Tanaka 公式 208−0.7×年龄</option>
+            <option value="classic">经典公式 220−年龄</option>
+            <option value="manual">手动填写</option>
+          </select>
+        </label>
+        <label>手动最大心率 <input type="number" id="bodyHrMaxManual" min="120" max="230" placeholder="选手动时填写"></label>
+        <button id="bodySave">保存参数</button>
+      </div>
+      <div class="hint" id="bodyRhrHint" style="margin:-6px 0 10px"></div>
+      <div class="zone-pcts" id="zonePcts"></div>
+      <div id="zoneTable"></div>
+      <label style="display:block;margin-top:10px">备注 <input id="bodyNote" size="70" placeholder="如：静息心率以近 28 天均值为准"></label>
+    </div>
+
+    <div class="body-card">
+      <h3>配速校准（RPE 体感量表）</h3>
+      <div class="formula" id="paceNow">加载中…</div>
+      <div class="hint" style="margin-bottom:8px">以你自己现在的手感为准，不必被历史统计绑住：<b>easy</b> 选「轻松、能说完整句子、能维持 60 分钟以上」那一档；<b>tempo</b> 选「舒适地吃力、只能说几个词、能维持 20–40 分钟」那一档。<br><b>速度类锚点单列、不从 tempo 外推</b>：VO2max 间歇填「5×800m 能稳定跑完的配速」；400m 重复跑填「能维持 3–6 组的 400m 配速」；200m 短冲按冲刺/加速跑填写，只追动作轻快，不当作有氧配速。保存后，下一次生成/调整计划都会使用新锚点。</div>
+      <div id="paceScaleWrap"></div>
+      <div class="body-form" style="margin-top:12px">
+        <label>easy 配速 <select id="calEasy"></select></label>
+        <label>tempo 配速 <select id="calTempo"></select></label>
+        <label>VO2max 间歇 <select id="calVo2"></select></label>
+        <label>400m 重复跑 <select id="calRep"></select></label>
+        <label>200m 短冲 <select id="calSpeed"></select></label>
+        <label>备注 <input id="calNote" size="26" placeholder="如：5km 6'00 很休闲，5'30 不算强度"></label>
+        <button id="paceSave">保存校准</button>
+        <button id="paceReset" class="ghost">恢复统计值</button>
+        <span class="hint" id="paceStatus"></span>
+      </div>
+    </div>
+
+    <div class="body-card">
+      <h3>跑鞋档案</h3>
+      <div class="shoe-form">
+        <label>类别
+          <select id="shoeCat"><option value="road">路跑鞋</option><option value="trail">越野跑鞋</option></select>
+        </label>
+        <label>鞋款 <input id="shoeName" size="34" placeholder="如：Nike Pegasus 41 / Salomon Ultra Glide"></label>
+        <label>备注 <input id="shoeNote" size="34" placeholder="如：已有 300km，主要用于每周二课"></label>
+        <button id="shoeAdd">添加并生成参数</button>
+      </div>
+      <div class="hint">添加后会在后台调用模型生成参考参数、甜点配速与适合路况，结果保存在本机，下次打开仍在。</div>
+      <div id="shoeRoad"></div>
+      <div id="shoeTrail"></div>
+    </div>
+  </section>
+
+  <!-- 总览 -->
+  <section class="panel" id="p-overview"><div id="ovText" class="md-doc">加载中…</div></section>
+
+  <!-- 轨迹 -->
+  <section class="panel" id="p-tracks">
+    <div class="map-toolbar">
+      <label>模式 <select id="mapMode"><option value="online">在线底图（天地图）</option><option value="offline">离线路网（不联网）</option></select></label>
+      <label>底图 <select id="mapBase"><option value="vec">矢量</option><option value="img">影像</option><option value="ter">地形</option></select></label>
+      <label title="等高线由公开 DEM 计算叠加，间距自动随缩放分级">等高线 <select id="mapContour"><option value="off" selected>关</option><option value="auto">自动</option><option value="100">100 m</option><option value="50">50 m</option><option value="20">20 m</option><option value="10">10 m</option></select></label>
+      <label>着色 <select id="mapColor"><option value="ele">按高程</option><option value="single">单色</option></select></label>
+      <label>图例 <select id="mapLegendPos"><option value="right">右侧</option><option value="bottom">下侧</option></select></label>
+      <label><input type="checkbox" id="mapOnlyTrails"> 仅小径</label>
+      <button type="button" id="mapKeyBtn">设天地图 Key</button>
+      <button type="button" id="mapSaveAreaBtn">框选保存离线区域</button>
+      <button type="button" id="mapSaveTrackBtn">按已叠加轨迹保存</button>
+      <button type="button" id="mapImportBtn">导入本地路网</button>
+      <button type="button" id="mapExportBtn" title="把当前地图、叠加轨迹与图例合成为 PNG 下载">导出当前图像</button>
+      <input type="file" id="mapImportFile" accept=".geojson,.json" hidden>
+      <label>离线区域 <select id="mapAreaSel"><option value="">（未选择）</option></select></label>
+      <button type="button" id="mapAreaRename" class="ghost mini">重命名</button>
+      <button type="button" id="mapAreaDel" class="ghost mini">删除</button>
+    </div>
+    <div class="map-layout">
+      <div class="map-stage">
+        <div id="trackMap"></div>
+        <div id="mapStatus" class="map-status"></div>
+        <div id="mapElev" class="map-elev" aria-live="off"></div>
+        <div id="mapDrawHint" class="map-draw-hint">在地图上拖拽矩形框选区域，松开后联网获取 OSM 路网</div>
+        <div id="mapLegend" class="map-legend"></div>
+        <div id="mapTrackLegend" class="map-track-legend right" aria-label="轨迹图例"></div>
+        <div id="mapEmpty" class="map-empty"></div>
+        <div id="mapCompliance" class="map-compliance"></div>
+      </div>
+      <aside class="map-side" aria-label="快速路线叠加">
+        <div class="map-side-head">
+          <b>快速路线叠加</b>
+          <span class="hint" id="mapSideCount">已叠加 0 条</span>
+          <button type="button" id="mapSideClear" class="ghost mini" title="清空地图上已叠加的轨迹">清空</button>
+        </div>
+        <div class="map-groups" id="mapGroups">
+          <div class="map-groups-bar">
+            <b>轨迹分组</b>
+            <span class="hint" id="mapGroupHint">勾选轨迹后点右侧按钮存为分组</span>
+            <button type="button" id="mapGroupNew" class="ghost mini" title="把当前已叠加的轨迹保存为一个分组">存为分组</button>
+          </div>
+          <div class="map-group-chips" id="mapGroupChips"></div>
+          <div class="map-group-edit" id="mapGroupEdit">
+            <div class="mge-line" id="mapGroupEditText"></div>
+            <div class="mge-ops">
+              <button type="button" id="mapGroupSaveEdit">保存修改</button>
+              <button type="button" id="mapGroupRename" class="ghost mini">改名</button>
+              <button type="button" id="mapGroupDelete" class="ghost mini">删除</button>
+              <button type="button" id="mapGroupExit" class="ghost mini">退出</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-side-list" id="mapSideList"></div>
+      </aside>
+    </div>
+    <div class="bar" style="margin:2px 0 10px">
+      <button type="button" id="trackCustomBtn" title="比赛不允许佩戴手表时，手动补一条自定义轨迹">＋ 添加自定义轨迹</button>
+      <span class="hint">比赛不允许佩戴手表时，可按时间、地点补一条匀速直线跑轨迹（默认 5 分钟、6'00"/km、方向 东），仅保存在本机，可正常叠加、分组与导出。</span>
+    </div>
+    <div id="trackList"></div>
+  </section>
+
+  <!-- 历史计划 -->
+  <section class="panel" id="p-history">
+    <div class="hist-top">
+      <div class="rt-card">
+        <div class="cal-nav">
+          <b id="histMonthTitle"></b>
+          <button id="histPrevMonth" class="ghost mini">‹ 上月</button>
+          <button id="histNextMonth" class="ghost mini">下月 ›</button>
+          <button id="histToday" class="ghost mini">回到今天</button>
+          <span class="hint hist-legend">色条：训练日<i class="train"></i> 比赛日<i class="race"></i></span>
+          <button type="button" id="histDelWeek" class="mini warn hist-del" title="删除当前查看周已保存的计划留档" disabled>删除本周计划</button>
+        </div>
+        <div class="hcal-head" id="histHead"></div>
+        <div id="histGrid"></div>
+        <div class="hint" style="margin-top:6px">第一列为「年+周次」（ISO 周，跨年不混淆），点击可查看该周计划与完成情况；绿色条=有训练（计划或实际活动），红色条=比赛日。已保存的周计划在每周结束时点「保存本周计划」留档。</div>
+      </div>
+      <div class="hist-done" id="histDone"></div>
+    </div>
+    <div class="hist-week-head" id="histWeekHead"></div>
+    <div class="grid week-grid" id="histDays"></div>
+    <div class="rt-card hist-races-card">
+      <h4>历史比赛统计</h4>
+      <div class="hist-race hist-race-grid" id="histRaceList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 回到计划弹窗：加载默认计划 / 加载已保存的某周计划 -->
+<div class="modal-mask" id="planModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <div class="modal-head"><h3 id="planModalTitle">回到计划</h3><button type="button" class="modal-x" id="planModalClose" title="关闭">×</button></div>
+    <div class="modal-body" id="planModalBody"></div>
+  </div>
+</div>
+<!-- 天地图 Key 本机配置弹窗 -->
+<div class="modal-mask" id="mapKeyModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mapKeyTitle">
+    <div class="modal-head"><h3 id="mapKeyTitle">天地图 Key（本机配置）</h3><button type="button" class="modal-x" id="mapKeyClose" title="关闭">×</button></div>
+    <div class="modal-body">
+      <p class="hint">Key 只保存在项目目录内 <code>config\tianditu-tk</code>（已被 .gitignore 排除，不读用户目录），由本地服务端代理瓦片请求，不进入浏览器代码，不随分享包分发。可保存多个 Key（每行一个）：优先使用列表靠前的，被限流或失效时后台自动切换到下一个。请先到 <a href="https://cloudcenter.tianditu.gov.cn/center/development/developerAuth" target="_blank">天地图开发者中心</a> 登录并认证为个人开发者，创建「浏览器端」应用获取 tk。</p>
+      <input type="password" id="mapKeyInput" placeholder="粘贴天地图 tk" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">
+      <div class="bar"><button type="button" id="mapKeySave">保存 Key</button><button type="button" id="mapKeyClear" class="ghost">清除 Key</button><span id="mapKeyState" class="hint"></span></div>
+      <p class="hint">合规说明：瓦片仅在线代理、不落地为离线包；离线区域只保存 OSM 路网与 GPX 轨迹，并标注「© OpenStreetMap contributors (ODbL 1.0)」。公开地图须标注天地图审图号。</p>
+    </div>
+  </div>
+</div>
+<!-- 离线区域命名弹窗：框选/按轨迹保存时命名，或重命名已有区域 -->
+<div class="modal-mask" id="areaNameModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="areaNameTitle" style="max-width:440px">
+    <div class="modal-head"><h3 id="areaNameTitle">保存离线区域</h3><button type="button" class="modal-x" id="areaNameClose" title="关闭">×</button></div>
+    <div class="modal-body">
+      <p class="hint" id="areaNameHint"></p>
+      <input type="text" id="areaNameInput" maxlength="40" placeholder="如：示例公园越野路网" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">
+      <div class="bar" style="margin-top:10px"><button type="button" id="areaNameOk">保存并获取路网</button><button type="button" id="areaNameCancel" class="ghost">取消</button><span id="areaNameState" class="hint"></span></div>
+    </div>
+  </div>
+</div>
+<!-- 轨迹分组命名/改名弹窗 -->
+<div class="modal-mask" id="groupNameModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groupNameTitle" style="max-width:440px">
+    <div class="modal-head"><h3 id="groupNameTitle">保存为轨迹分组</h3><button type="button" class="modal-x" id="groupNameClose" title="关闭">×</button></div>
+    <div class="modal-body">
+      <p class="hint" id="groupNameHint"></p>
+      <input type="text" id="groupNameInput" maxlength="40" placeholder="如：示例公园越野路线" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">
+      <div class="bar" style="margin-top:10px"><button type="button" id="groupNameOk">保存分组</button><button type="button" id="groupNameCancel" class="ghost">取消</button><span id="groupNameState" class="hint"></span></div>
+    </div>
+  </div>
+</div>
+<!-- 自定义轨迹弹窗：按时间/地点生成直线跑轨迹 -->
+<div class="modal-mask" id="customTrackModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctTitle" style="max-width:560px">
+    <div class="modal-head"><h3 id="ctTitle">添加自定义轨迹</h3><button type="button" class="modal-x" id="ctClose" title="关闭">×</button></div>
+    <div class="modal-body">
+      <p class="hint">为比赛不允许佩戴手表等场景准备：按你选择的时间和地点，生成一条匀速直线跑轨迹（GPX），默认 <b>5 分钟 · 6'00"/km · 方向 东</b>（约 0.83 km）。保存在本机 <code>data/gpx/</code> 并登记到轨迹列表，可正常叠加地图、存为分组、导出图像。</p>
+      <div class="ct-grid">
+        <label>日期 <input type="date" id="ctDate"></label>
+        <label>时间 <input type="time" id="ctTime" value="07:00"></label>
+        <label>轨迹名称 <input type="text" id="ctName" maxlength="40" placeholder="默认：自定义轨迹"></label>
+        <label>地点 <input type="text" id="ctPlace" maxlength="60" placeholder="如：示例体育场"></label>
+        <label>起点纬度（WGS-84） <input type="number" id="ctLat" step="0.000001" min="-90" max="90"></label>
+        <label>起点经度（WGS-84） <input type="number" id="ctLon" step="0.000001" min="-180" max="180"></label>
+        <label>时长（分钟） <input type="number" id="ctDuration" min="0.5" max="600" step="0.5" value="5"></label>
+        <label>配速（分'秒"/km） <input type="text" id="ctPace" value="6'00&quot;" placeholder="如 6'00&quot; 或 6:00"></label>
+        <label>方向 <select id="ctDir">
+          <option value="90" selected>东</option><option value="135">东南</option><option value="180">南</option><option value="225">西南</option>
+          <option value="270">西</option><option value="315">西北</option><option value="0">北</option><option value="45">东北</option>
+        </select></label>
+      </div>
+      <div class="bar" style="margin:0"><button type="button" id="ctPickMap" class="ghost mini">在地图上选起点</button><button type="button" id="ctCenter" class="ghost mini">用当前地图中心</button><span class="hint" id="ctStartHint"></span></div>
+      <div class="hint" id="ctSummary"></div>
+      <div class="bar" style="margin:2px 0 0"><button type="button" id="ctSave">生成轨迹</button><button type="button" id="ctCancel" class="ghost">取消</button><span id="ctState" class="hint"></span></div>
+    </div>
+  </div>
+</div>
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/app.js?v=20261226f"></script>
+</body>
+</html>

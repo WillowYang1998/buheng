@@ -1,0 +1,14 @@
+{
+  "source": "sample_synthetic",
+  "class_rule": "跑步类活动按单次累计上升与下降双阈值拆分：均 <75m 为路跑，任一 ≥75m 为越野。",
+  "road_sessions": 4,
+  "flat_run_samples": 4,
+  "pace_min_sec_per_km": 345,
+  "pace_max_sec_per_km": 420,
+  "easy_pace_sec_per_km": 390,
+  "tempo_pace_sec_per_km": 335,
+  "easy_pace_str": "6'30\"",
+  "tempo_pace_str": "5'35\"",
+  "easy_samples": 2,
+  "tempo_samples": 2
+}

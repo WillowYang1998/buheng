@@ -1,0 +1,170 @@
+[
+  {
+    "activityId": 900000001,
+    "activityName": "示例公园轻松跑",
+    "startTimeLocal": "2026-11-27 07:00:00",
+    "startTimeGMT": "2026-11-26 23:00:00",
+    "activityType": {
+      "typeId": 1,
+      "typeKey": "running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 6200.0,
+    "duration": 2100.0,
+    "elapsedDuration": 2130.0,
+    "averageHR": 142,
+    "maxHR": 166,
+    "elevationGain": 24.0,
+    "elevationLoss": 22.0,
+    "calories": 336,
+    "steps": 8370
+  },
+  {
+    "activityId": 900000002,
+    "activityName": "示例公园节奏跑",
+    "startTimeLocal": "2026-12-17 07:07:00",
+    "startTimeGMT": "2026-12-16 23:07:00",
+    "activityType": {
+      "typeId": 1,
+      "typeKey": "running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 8000.0,
+    "duration": 2640.0,
+    "elapsedDuration": 2670.0,
+    "averageHR": 158,
+    "maxHR": 182,
+    "elevationGain": 42.0,
+    "elevationLoss": 40.0,
+    "calories": 422,
+    "steps": 10800
+  },
+  {
+    "activityId": 900000003,
+    "activityName": "示例绿道有氧跑",
+    "startTimeLocal": "2026-12-10 07:14:00",
+    "startTimeGMT": "2026-12-09 23:14:00",
+    "activityType": {
+      "typeId": 1,
+      "typeKey": "street_running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 10100.0,
+    "duration": 3600.0,
+    "elapsedDuration": 3630.0,
+    "averageHR": 151,
+    "maxHR": 175,
+    "elevationGain": 58.0,
+    "elevationLoss": 55.0,
+    "calories": 576,
+    "steps": 13635
+  },
+  {
+    "activityId": 900000004,
+    "activityName": "示例丘陵越野跑",
+    "startTimeLocal": "2026-12-22 07:21:00",
+    "startTimeGMT": "2026-12-21 23:21:00",
+    "activityType": {
+      "typeId": 4,
+      "typeKey": "trail_running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 12400.0,
+    "duration": 5400.0,
+    "elapsedDuration": 5430.0,
+    "averageHR": 164,
+    "maxHR": 188,
+    "elevationGain": 386.0,
+    "elevationLoss": 372.0,
+    "calories": 864,
+    "steps": 16740
+  },
+  {
+    "activityId": 900000005,
+    "activityName": "示例山地越野长距离",
+    "startTimeLocal": "2026-12-31 07:28:00",
+    "startTimeGMT": "2026-12-30 23:28:00",
+    "activityType": {
+      "typeId": 4,
+      "typeKey": "trail_running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 18600.0,
+    "duration": 8100.0,
+    "elapsedDuration": 8130.0,
+    "averageHR": 161,
+    "maxHR": 185,
+    "elevationGain": 720.0,
+    "elevationLoss": 698.0,
+    "calories": 1296,
+    "steps": 25110
+  },
+  {
+    "activityId": 900000006,
+    "activityName": "示例河岸恢复跑",
+    "startTimeLocal": "2026-11-21 07:35:00",
+    "startTimeGMT": "2026-11-20 23:35:00",
+    "activityType": {
+      "typeId": 1,
+      "typeKey": "running",
+      "parentTypeId": 1
+    },
+    "eventType": {
+      "typeId": 0,
+      "typeKey": "training"
+    },
+    "isFavorite": false,
+    "isPR": false,
+    "isAutoCalcCalories": true,
+    "isParent": false,
+    "distance": 5000.0,
+    "duration": 1830.0,
+    "elapsedDuration": 1860.0,
+    "averageHR": 138,
+    "maxHR": 162,
+    "elevationGain": 18.0,
+    "elevationLoss": 18.0,
+    "calories": 292,
+    "steps": 6750
+  }
+]

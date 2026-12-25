@@ -1,0 +1,28 @@
+# ===== 个人数据：绝不入库 =====
+# 运行时的活动、轨迹、身体、经期、计划、比赛等全部留在本地
+data/*
+!data/.gitkeep
+
+# ===== 私有配置与密钥 =====
+config.json
+*.key
+*.pem
+.env
+.env.*
+
+# ===== 运行产物与缓存 =====
+logs/
+*.log
+__pycache__/
+*.py[cod]
+*.zip
+
+# ===== 编辑器与系统文件 =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ===== 运行期凭据目录（项目内隔离，不读用户目录、不随仓库分发）=====
+config/*
+!config/.gitkeep

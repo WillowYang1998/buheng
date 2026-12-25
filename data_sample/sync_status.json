@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "synced_at": null,
+  "duration_s": 0,
+  "new_activities": 0,
+  "new_activity_items": [],
+  "new_tracks": 0,
+  "failed_tracks": [],
+  "total_activities": 0,
+  "resting_hr": null,
+  "rhr_days": 0,
+  "resting_hr_source": "manual",
+  "body_updated": false
+}

@@ -1,0 +1,9 @@
+{
+  "provider": "auto",
+  "endpoint": "",
+  "publishableKey": "",
+  "apiKey": "",
+  "model": "auto",
+  "temperature": 0.6,
+  "_comment": "复制本文件为 config.json 后填写，config.json 已被 .gitignore 排除，请勿提交或发给他人。provider 可选 auto / openai-compatible / workbuddy-cloud。示例 1（本地 Ollama，零密钥）：provider=openai-compatible, endpoint=http://127.0.0.1:11434/v1, apiKey 留空, model=qwen2.5:14b。示例 2（DeepSeek 官方 API）：provider=openai-compatible, endpoint=https://api.deepseek.com/v1, apiKey=sk-..., model=deepseek-flash。示例 3（WorkBuddy 云服务，需应用环境）：provider=workbuddy-cloud, endpoint=https://<your-app>.app.workbuddy.host, publishableKey=wbpk_..., model=auto。"
+}

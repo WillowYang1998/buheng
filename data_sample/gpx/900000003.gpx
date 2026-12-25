@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Buheng Sample Data" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>示例绿道有氧跑</name><trkseg>
+      <trkpt lat="30.002774" lon="120.003624"><ele>20.0</ele></trkpt>
+      <trkpt lat="30.002355" lon="120.004077"><ele>22.8</ele></trkpt>
+      <trkpt lat="30.001870" lon="120.004434"><ele>25.6</ele></trkpt>
+      <trkpt lat="30.001349" lon="120.004594"><ele>28.1</ele></trkpt>
+      <trkpt lat="30.000794" lon="120.004425"><ele>30.2</ele></trkpt>
+      <trkpt lat="30.000257" lon="120.004161"><ele>31.9</ele></trkpt>
+      <trkpt lat="29.999852" lon="120.003680"><ele>33.2</ele></trkpt>
+      <trkpt lat="29.999630" lon="120.003098"><ele>34.0</ele></trkpt>
+      <trkpt lat="29.999493" lon="120.002401"><ele>34.2</ele></trkpt>
+      <trkpt lat="29.999609" lon="120.001780"><ele>34.1</ele></trkpt>
+      <trkpt lat="29.999832" lon="120.001226"><ele>33.5</ele></trkpt>
+      <trkpt lat="30.000285" lon="120.000746"><ele>32.6</ele></trkpt>
+      <trkpt lat="30.000794" lon="120.000515"><ele>31.6</ele></trkpt>
+      <trkpt lat="30.001331" lon="120.000395"><ele>30.4</ele></trkpt>
+      <trkpt lat="30.001918" lon="120.000469"><ele>29.4</ele></trkpt>
+      <trkpt lat="30.002431" lon="120.000838"><ele>28.5</ele></trkpt>
+      <trkpt lat="30.002782" lon="120.001428"><ele>27.9</ele></trkpt>
+      <trkpt lat="30.003021" lon="120.002013"><ele>27.6</ele></trkpt>
+      <trkpt lat="30.003059" lon="120.002783"><ele>27.8</ele></trkpt>
+      <trkpt lat="30.002869" lon="120.003515"><ele>28.5</ele></trkpt>
+      <trkpt lat="30.002591" lon="120.004161"><ele>29.7</ele></trkpt>
+      <trkpt lat="30.002240" lon="120.004548"><ele>31.4</ele></trkpt>
+      <trkpt lat="30.001718" lon="120.004807"><ele>33.5</ele></trkpt>
+      <trkpt lat="30.001168" lon="120.004907"><ele>35.9</ele></trkpt>
+      <trkpt lat="30.000566" lon="120.004679"><ele>38.6</ele></trkpt>
+      <trkpt lat="30.000145" lon="120.004349"><ele>41.5</ele></trkpt>
+      <trkpt lat="29.999873" lon="120.003738"><ele>44.3</ele></trkpt>
+      <trkpt lat="29.999733" lon="120.003003"><ele>47.1</ele></trkpt>
+      <trkpt lat="29.999761" lon="120.002261"><ele>49.6</ele></trkpt>
+      <trkpt lat="29.999982" lon="120.001610"><ele>51.8</ele></trkpt>
+      <trkpt lat="30.000290" lon="120.000979"><ele>53.6</ele></trkpt>
+      <trkpt lat="30.000791" lon="120.000541"><ele>54.9</ele></trkpt>
+      <trkpt lat="30.001383" lon="120.000241"><ele>55.8</ele></trkpt>
+      <trkpt lat="30.001922" lon="120.000162"><ele>56.1</ele></trkpt>
+      <trkpt lat="30.002409" lon="120.000451"><ele>56.0</ele></trkpt>
+      <trkpt lat="30.002826" lon="120.000793"><ele>55.4</ele></trkpt>
+      <trkpt lat="30.003125" lon="120.001398"><ele>54.6</ele></trkpt>
+      <trkpt lat="30.003321" lon="120.002118"><ele>53.6</ele></trkpt>
+      <trkpt lat="30.003247" lon="120.002820"><ele>52.5</ele></trkpt>
+      <trkpt lat="30.003050" lon="120.003467"><ele>51.4</ele></trkpt>
+  </trkseg></trk>
+</gpx>

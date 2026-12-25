@@ -1,0 +1,16 @@
+{
+  "races": [
+    {
+      "id": "sample_race_01",
+      "date": "2027-02-08",
+      "end_date": "",
+      "location": "示例城市",
+      "event": "示例半程马拉松（虚构）",
+      "schedule": [],
+      "expected_intensity": "A",
+      "actual_intensity": "",
+      "note": "示例比赛，用于演示临近比赛减量；请改为自己的赛事或删除。",
+      "created_at": "2026-12-25T18:53:27+08:00"
+    }
+  ]
+}

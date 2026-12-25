@@ -1,0 +1,33 @@
+{
+  "age": 30,
+  "resting_hr": 55,
+  "resting_hr_source": "manual",
+  "resting_hr_synced_at": null,
+  "resting_hr_manual_at": "2026-12-25T18:53:27+08:00",
+  "hr_max_method": "tanaka",
+  "hr_max_manual": null,
+  "zone_pct": {
+    "Z1": [
+      0.5,
+      0.6
+    ],
+    "Z2": [
+      0.6,
+      0.7
+    ],
+    "Z3": [
+      0.7,
+      0.8
+    ],
+    "Z4": [
+      0.8,
+      0.9
+    ],
+    "Z5": [
+      0.9,
+      1.0
+    ]
+  },
+  "note": "示例数据；请按自己的年龄、静息心率与体感校准。",
+  "updated_at": "2026-12-25T18:53:27+08:00"
+}

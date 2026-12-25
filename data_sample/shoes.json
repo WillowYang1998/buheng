@@ -1,0 +1,28 @@
+{
+  "shoes": [
+    {
+      "id": "sample_shoe_01",
+      "category": "road",
+      "name": "示例路跑鞋（虚构）",
+      "note": "示例条目；添加自己的跑鞋后由模型生成参考参数。",
+      "status": "sample",
+      "spec": {
+        "summary": "虚构示例鞋款，仅用于演示档案排版。",
+        "weight_g": "示例",
+        "drop_mm": "示例",
+        "stack_mm": "示例",
+        "cushion": "示例",
+        "plate": "示例",
+        "sweet_spot_note": "示例",
+        "terrain": "公路",
+        "best_use": "示例",
+        "avoid": "示例",
+        "durability_note": "示例",
+        "match_to_plan": "示例"
+      },
+      "error": null,
+      "created_at": "2026-12-25T18:53:27+08:00"
+    }
+  ],
+  "updated_at": "2026-12-25T18:53:27+08:00"
+}

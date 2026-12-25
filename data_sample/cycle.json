@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "cycle_length": 28,
+    "period_length": 5
+  },
+  "source": "sample_synthetic",
+  "note": "示例周期，仅用于演示界面；请在「经期记录」中按实际情况修改或清空。",
+  "periods": [
+    {
+      "start": "2026-10-24",
+      "end": "2026-10-28"
+    },
+    {
+      "start": "2026-11-21",
+      "end": "2026-11-25"
+    },
+    {
+      "start": "2026-12-19",
+      "end": "2026-12-23"
+    }
+  ],
+  "ovulation_windows": [],
+  "updated_at": "2026-12-25T18:53:27+08:00"
+}

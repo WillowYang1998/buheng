@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Buheng Sample Data" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>示例山地越野长距离</name><trkseg>
+      <trkpt lat="30.005628" lon="120.005546"><ele>20.0</ele></trkpt>
+      <trkpt lat="30.005436" lon="120.004931"><ele>32.8</ele></trkpt>
+      <trkpt lat="30.005397" lon="120.004182"><ele>45.4</ele></trkpt>
+      <trkpt lat="30.005585" lon="120.003559"><ele>57.9</ele></trkpt>
+      <trkpt lat="30.005834" lon="120.002993"><ele>69.9</ele></trkpt>
+      <trkpt lat="30.006293" lon="120.002585"><ele>81.6</ele></trkpt>
+      <trkpt lat="30.006856" lon="120.002392"><ele>92.8</ele></trkpt>
+      <trkpt lat="30.007385" lon="120.002363"><ele>103.5</ele></trkpt>
+      <trkpt lat="30.007949" lon="120.002497"><ele>113.7</ele></trkpt>
+      <trkpt lat="30.008329" lon="120.002835"><ele>123.4</ele></trkpt>
+      <trkpt lat="30.008717" lon="120.003362"><ele>132.8</ele></trkpt>
+      <trkpt lat="30.008866" lon="120.003962"><ele>141.9</ele></trkpt>
+      <trkpt lat="30.008813" lon="120.004737"><ele>150.7</ele></trkpt>
+      <trkpt lat="30.008575" lon="120.005482"><ele>159.5</ele></trkpt>
+      <trkpt lat="30.008261" lon="120.006009"><ele>168.4</ele></trkpt>
+      <trkpt lat="30.007738" lon="120.006479"><ele>177.4</ele></trkpt>
+      <trkpt lat="30.007195" lon="120.006761"><ele>186.7</ele></trkpt>
+      <trkpt lat="30.006575" lon="120.006798"><ele>196.4</ele></trkpt>
+      <trkpt lat="30.006081" lon="120.006617"><ele>206.6</ele></trkpt>
+      <trkpt lat="30.005644" lon="120.006226"><ele>217.2</ele></trkpt>
+      <trkpt lat="30.005326" lon="120.005604"><ele>228.3</ele></trkpt>
+      <trkpt lat="30.005117" lon="120.004926"><ele>239.9</ele></trkpt>
+      <trkpt lat="30.005179" lon="120.004150"><ele>252.0</ele></trkpt>
+      <trkpt lat="30.005320" lon="120.003563"><ele>264.3</ele></trkpt>
+      <trkpt lat="30.005673" lon="120.003029"><ele>277.0</ele></trkpt>
+      <trkpt lat="30.006154" lon="120.002597"><ele>289.7</ele></trkpt>
+      <trkpt lat="30.006678" lon="120.002409"><ele>302.5</ele></trkpt>
+      <trkpt lat="30.007262" lon="120.002459"><ele>315.2</ele></trkpt>
+      <trkpt lat="30.007795" lon="120.002794"><ele>327.7</ele></trkpt>
+      <trkpt lat="30.008208" lon="120.003300"><ele>339.8</ele></trkpt>
+      <trkpt lat="30.008500" lon="120.003975"><ele>351.5</ele></trkpt>
+      <trkpt lat="30.008615" lon="120.004618"><ele>362.8</ele></trkpt>
+      <trkpt lat="30.008630" lon="120.005354"><ele>373.5</ele></trkpt>
+      <trkpt lat="30.008347" lon="120.005969"><ele>383.8</ele></trkpt>
+      <trkpt lat="30.007974" lon="120.006414"><ele>393.6</ele></trkpt>
+      <trkpt lat="30.007449" lon="120.006692"><ele>403.0</ele></trkpt>
+      <trkpt lat="30.006846" lon="120.006756"><ele>412.1</ele></trkpt>
+      <trkpt lat="30.006357" lon="120.006718"><ele>421.0</ele></trkpt>
+      <trkpt lat="30.005862" lon="120.006386"><ele>429.8</ele></trkpt>
+      <trkpt lat="30.005530" lon="120.005941"><ele>438.6</ele></trkpt>
+  </trkseg></trk>
+</gpx>

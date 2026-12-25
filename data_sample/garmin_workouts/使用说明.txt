@@ -1,0 +1,4 @@
+示例目录：点击「导出佳明课程 (.fit)」后会在此生成示例训练课程文件与压缩包。
+用法：USB 连接手表，把 .fit 复制到 GARMIN/NewFiles（或 GARMIN/Workouts），
+拔线后在手表「训练 → 我的训练 / 训练课程」中选择。
+课程只进手表本地，不会写进 Garmin Connect 日历。
